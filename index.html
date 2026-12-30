@@ -33,6 +33,7 @@ input{border:12px solid transparent;border-image:var(--box);background:#fff;min-
 #name{width:180px}
 label{display:grid;gap:2px;font-size:16px}
 dl{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;margin:0;font-size:17px}
+#help dl{display:grid;grid-template-columns:auto 1fr;gap:4px 18px;align-items:baseline;margin:0}#help dt{margin:0}#tips{margin:0;padding-left:22px;display:block;list-style:disc}#tips li{display:list-item;margin:3px 0}
 dt{font-family:'Patrick Hand SC','Patrick Hand',sans-serif;font-size:19px;line-height:1.2}dd{margin:0}
 ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
 li{display:flex;align-items:center;gap:10px;font-size:20px}
@@ -53,10 +54,10 @@ li span:last-child{margin-left:auto}
 
 <div id="menu" class="screen"><div class="panel">
   <h1><canvas id="title" role="img" aria-label="Cody Is Hungry"></canvas></h1>
-  <p>He is huge, and faster than you can run. You cannot beat him. Survive the clock to reach the next level, and see how long you last.</p>
-  <p class="note"><b>W</b> jump, <b>A</b> and <b>D</b> run, <b>S</b> dive. <b>Left click</b> swings your sword at the mouse, <b>right click</b> puts a platform under you, <b>Shift</b> dashes.</p>
+  <p class="big" style="font-size:34px">why huge</p>
   <p class="note" id="best"></p>
-  <div class="row"><button class="main" id="solo">Play solo</button><button id="how">How to move</button></div>
+  <div class="row"><button class="main" id="solo">Play solo</button><button id="how">How to move</button><button id="watch">Watch two bots</button></div>
+  <div id="coop" style="display:grid;gap:14px">
   <div class="row" style="align-items:end">
     <label>Your name<input id="name" maxlength="12" autocomplete="off"></label>
     <button id="host">Create co-op room</button>
@@ -65,37 +66,32 @@ li span:last-child{margin-left:auto}
     <label>Room code<input id="code" maxlength="4" autocomplete="off" spellcheck="false"></label>
     <button id="join">Join room</button>
   </div>
+  </div>
+  <p class="big" id="soon" style="font-size:24px" hidden>Co-op: coming soon</p>
   <p class="note" id="netMsg" role="status"></p>
 </div></div>
 
 <div id="help" class="screen" hidden><div class="panel">
   <h2>How to move</h2>
-  <p>Red can hurt you. Blue helps you.</p>
   <dl>
-    <dt>Run</dt><dd>A and D, or the arrow keys. Too slow to survive on its own.</dd>
-    <dt>Perfect hop</dt><dd>W, Up or Space. The faster you run, the higher and further you jump. Press it just as you land for extra speed: the harder the landing, the bigger the gain.</dd>
-    <dt>Dive</dt><dd>S or Down in the air. The further you drop, the more speed you land with. Also stops you overshooting.</dd>
-    <dt>Finding a rhythm</dt><dd>Platforms are spaced so that one jump always carries you one, two or three along. The blue ring shows where you will land. Follow the blue dots for the best line: five in a row gives a burst of speed.</dd>
-    <dt>Springs</dt><dd>They bounce you by themselves. Press jump just before you land on one and it counts as a perfect jump, and throws you higher.</dd>
-    <dt>Broken lines and belts</dt><dd>Platforms drawn in broken lines crumble soon after you touch them. Belts with blue arrows wind you up to a great speed. Red puddles slow you down.</dd>
-    <dt>Levels</dt><dd>Last 45 seconds each. Every new one is random, faster and harder.</dd>
-    <dt>Perfect streak</dt><dd>Each perfect jump in a row gives more speed than the last, but the timing gets tighter.</dd>
-    <dt>Platforms</dt><dd>Ten perfect jumps earn one, and a mistimed jump does not lose your progress. You can hold 3. Right click or F puts one right under you and it throws you upwards, then it breaks.</dd>
-    <dt>Dash</dt><dd>Fast fall a good way and hit a perfect jump off the landing to fill one mark. Five marks fill the meter, then Shift or Q bursts you forward, straight through spit. A mistimed jump empties an unfinished meter. A perfect jump without a dive changes nothing.</dd>
-    <dt>Sword</dt><dd>Left click or E as a spit bubble reaches you, from any side. It flies where your mouse points. Hit another bubble and both are gone. Hit Cody and he stumbles, which buys you some distance. Swing at nothing and you have to wait a full second, so do not mash it.</dd>
-    <dt>Clutch</dt><dd>Below the platforms you plummet. Right click before you are lost to trampoline back up, higher the later you leave it.</dd>
-    <dt>Falling</dt><dd>Miss the clutch and you go back to the platform you fell from. If Cody has reached it, he eats you.</dd>
-    <dt>Cody jumps over</dt><dd>The screen flashes red, he leaps over your head, the whole course is replaced with a new one, and you have to run the other way. Turn round on a platform straight away and you keep most of your speed.</dd>
-    <dt>Spit bubbles</dt><dd>They come from every side. A red ring on a platform shows where one will land. A red arrow at the edge of the screen shows where one is about to fly in and which way it is going. Behind you, up means jump it and down means stay low. Deflect it with your sword, or land on top of it to bounce.</dd>
-    <dt>His inhale</dt><dd>It pulls hard while you are in the air and barely at all on a platform.</dd>
-    <dt>His belly flop</dt><dd>Sends out a shockwave taller than any jump. Right click just before it reaches you to bounce over it, and you gain speed. If you have no platform when he leaps, you are given one.</dd>
-    <dt>His burp</dt><dd>Shakes the course ahead of you, then swaps it for a new one. The platforms right in front of you stay put.</dd>
-    <dt>His pull</dt><dd>He is so huge that anything near him slowly falls towards him. The closer you are, the stronger it gets.</dd>
-    <dt>His stomp</dt><dd>Be in the air when the shockwave passes and it gives you a boost.</dd>
-    <dt>Peppers</dt><dd>Grab one to burn his mouth. He stops for a while, and coughs up any swallowed teammate.</dd>
-    <dt>Teamwork</dt><dd>Land on a teammate's head to launch off it. Run close behind one to draft.</dd>
-    <dt>Touch</dt><dd>You run by yourself. Low right jumps, low left dives, a tap at the top left swings your sword, the top middle dashes, and top right places a platform.</dd>
+    <dt>W</dt><dd>Jump</dd>
+    <dt>A and D</dt><dd>Run</dd>
+    <dt>S</dt><dd>Fast fall</dd>
+    <dt>Left click</dt><dd>Whack spit at your mouse</dd>
+    <dt>Right click</dt><dd>Bouncy platform under you</dd>
   </dl>
+  <ul id="tips">
+    <li>Red is bad. Blue is good.</li>
+    <li>Jump right as you land to go faster. That's a perfect jump.</li>
+    <li>10 perfect jumps = 1 platform.</li>
+    <li>Fast fall into a perfect jump, 3 times in a row = 1 life.</li>
+    <li>Spit and falling cost a life.</li>
+    <li>Big shockwave? Bounce over it.</li>
+    <li>Cody jumps over you? Run the other way.</li>
+    <li>Peppers slow him down.</li>
+    <li>Don't get eaten.</li>
+  </ul>
+  <p class="note">On a phone, tap the corners. Bottom right jumps, bottom left fast falls, top left whacks, top right makes a platform.</p>
   <button class="main" id="helpOk">Got it</button>
 </div></div>
 
@@ -119,6 +115,8 @@ li span:last-child{margin-left:auto}
 const $=i=>document.getElementById(i), cv=$('cv');let g=cv.getContext('2d');
 const clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t, TAU=Math.PI*2;
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('fc-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('fc-'+k,JSON.stringify(v))}catch{}}};
+/* the public GitHub page is single player only while co-op is being worked on */
+const SOLO=/\.github\.io$/.test(location.hostname)||(location.hostname==='localhost'&&location.search==='?solo');
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- tuning: change these to change the feel ---------- */
@@ -131,10 +129,15 @@ const T={RUN:470,ACC:2600,G:3700,GUP:2600,CUT:4500,MAX:1450,DROP:.85,STEP:1/120,
   WINDOW:.13,TIGHTEN:.9,TIGHTEST:.045, /* perfect jump timing: seconds either side of landing, how much each one in a row shrinks it, and the limit */
   EARN:10,           /* perfect jumps per platform */
   WALL:75,CARRY:3,UNDER:.06,LAST:14,LAUNCH:420, /* platform length, most you can hold, seconds until you land on one you place, seconds it lasts, how high it throws you */
-  SWING:.1,REST:1.1,BLADE:78, /* sword: seconds a swing can deflect, wait after a miss, reach */
-  CHARGE:5,DASHV:2150,DASHT:.2,DROPMIN:90, /* dash: dive-into-perfect jumps to fill it, its speed, how long it lasts, and how far you must fast fall for a dive to count */
+  SWING:.18,REST:1.1,BLADE:78,AFTER:.4, /* sword: seconds a swing can deflect, wait after a miss, reach, and how long after a hit a miss costs nothing */
+  LIVES:5,MOST:7,ROW:3,MERCY:2,DROPMIN:90, /* lives you start with, most you can hold, dives into perfect jumps in a row to earn one, seconds after losing one before you can lose another, and how far you must fast fall for a dive to count */
+  TOSS:.6,DIZZY:.35, /* hit by a shockwave: seconds you are thrown back for, then seconds before you can move */
   STUMBLE:.8, /* seconds Cody stops for when his own spit hits him */
+  FAIR:1150,NOTICE:.45, /* fastest spit can close in on you, and seconds it must have been near before it can hit. If it would break either, because you slowed down or turned, it bursts first */
   SHOTV:2200,HELP:.2, /* deflected spit: speed, and how close to Cody (in radians) your aim must be to lock on */
+  /* strapped together: seconds between switches, the pause for one, bullets a second, their speed, hits to burst spit, ammo you can hold,
+     ammo for each perfect jump, ammo that trickles back each second, and how hard each bullet kicks you sideways and upwards */
+  SWAP:20,PAUSE:2.6,RATE:15,BULLET:2700,TOUGH:3,AMMO:60,FEED:1.2,DRIP:.2,KICK:16,LIFTS:30,
   WAVE:320,WAVEV:1700, /* belly flop shockwave: taller than any jump, and how fast it travels */
   PULLR:700,PULL:150}; /* Cody's gravity: how far it reaches, and its strength right next to him */
 /* the only colours: black pen, red for danger, blue for help, pale grey for far away */
@@ -241,7 +244,7 @@ function build(seed){
 }
 
 /* ---------- game state ---------- */
-const newP=(x=200,y=0)=>({x,y,vx:0,vy:0,on:true,ang:0,face:1,last:null,turn:-9,walls:1,hops:0,sw:0,cut:0,swT:-9,sug:0,sugT:-9,side:1,dive:false,dash:0,dashT:0,dashD:1,dashAt:-9,diveY:0,slam:false,jb:0,coy:0,landT:9,spam:0,stun:0,safeT:0,pit:0,combo:0,peak:y,hold:false,bub:0,free:0,st:'run',ph:0,scarf:[],top:0,draft:false});
+const newP=(x=200,y=0)=>({x,y,vx:0,vy:0,on:true,ang:0,face:1,last:null,turn:-9,walls:1,hops:0,sw:0,cut:0,swT:-9,sug:0,sugT:-9,side:1,dive:false,lives:T.LIVES,row:0,mercy:-9,out:false,toss:null,hitT:-9,diveY:0,slam:false,jb:0,coy:0,landT:9,spam:0,stun:0,safeT:0,pit:0,combo:0,peak:y,hold:false,bub:0,free:0,st:'run',ph:0,scarf:[],top:0,draft:false});
 const newC=()=>({x:-1050,v:0,y:0,k:'',n:0,el:0,stun:0,next:9,flipIn:9+Math.random()*7,face:1,calm:0,daze:0,ouch:-9,hop:0,open:0,waves:[],shots:[],spit:.5,sid:0,spitT:-9,quiet:0});
 const G={mode:'menu',run:null,lvl:null,me:null,c:null,t:0,taken:new Set(),broken:new Set(),crumb:new Map(),dip:new Map(),got:new Set(),walls:[],wid:0,df:[],hits:[],pep:[],over:false,overT:0,stage:0,endT:0};
 let others=new Map(),pops=[],dust=[],shake=0,sway=0,cam={x:0,y:0,s:1},menuOpen='menu',quiet=false,allWalls=[];
@@ -288,7 +291,6 @@ const SFX={
   dive(){brush(800,350,.16,.16);slide(260,170,.15,.05)},
   charge(n=1){tap(nt(n-1)/2,.16,0,.2)},
   ready(){tap(nt(3),.16,0,.3);tap(nt(6),.14,.08,.35)},
-  dash(){brush(400,1300,.26,.34,0,.04);slide(130,260,.22,.16)},
   block(){tap(294,.18,0,.14);brush(900,350,.16,.22)},
   land(){thump(105,.09,0,.14);brush(350,180,.08,.08)},
   smash(){brush(700,250,.18,.3);tap(147,.16,0,.12);tap(110,.12,.05,.12)},
@@ -313,6 +315,8 @@ const SFX={
   eaten(){slide(220,85,.3,.17,0,'triangle');thump(95,.22,.18,.3);growl(80,70,.5,.08)},
   over(){[3,5,7].forEach((k,i)=>tap(nt(k),.13,i*.08,.3))},
   rode(){slide(196,294,.2,.12)},
+  shot(){tap(165,.055,0,.06)},
+  go(){tap(294,.16,0,.12);tap(440,.15,.09,.22)},
   hurt(){thump(120,.32,0,.3);brush(400,150,.2,.22)},
   pepper(){[4,3,5].forEach((k,i)=>tap(nt(k),.14,i*.07));brush(700,350,.6,.16,.1,.1)}
 };
@@ -332,7 +336,7 @@ function under(m){
   if(f&&f.y<=y)y=f.y-1;return{x,y};
 }
 function placeWall(){
-  const m=G.me;if(m.st!=='run'||m.pit>0||m.dashT>0||G.t<0||G.over)return null;
+  const m=G.me;if(m.st!=='run'||m.pit>0||m.toss||m.stun>0||G.t<0||G.over)return null;
   if(m.walls<1){pop('Next platform in '+(T.EARN-m.hops)+' perfect jumps',m,RED);sfx('empty');return null}
   /* on the ground or on the way up it still throws you at once */
   if(m.on){m.on=false;m.y-=10}if(m.vy<100)m.vy=100;m.coy=0;m.jb=0;
@@ -346,14 +350,16 @@ function stepWalls(L,c){
 /* ---------- the sword ---------- */
 function slash(){
   const m=G.me;if(m.st!=='run'||m.pit>0||m.stun>0||m.cut>0||G.t<0||G.over)return;
-  m.sw=T.SWING;m.cut=T.REST;m.swT=G.t;m.side*=-1;sfx('swing');
+  m.sw=T.SWING;m.cut=G.t-m.hitT<T.AFTER?T.SWING:T.REST;m.swT=G.t;m.side*=-1;sfx('swing');
 }
 function stepSword(m,c,L,dt){
   m.cut-=dt;if(!(m.sw>0))return;m.sw-=dt;if(m.st!=='run'||m.pit>0){m.sw=0;return}
   for(const s of c.shots){
+    /* a bubble that burst just before your blade got there still counts as a hit, so it costs no wait */
+    if(s.pop&&!s.def&&G.t-s.pop<.3){const z=shotAt(s,s.pop-s.t0,L);if(Math.hypot(z.x-m.x,z.y-m.y+24)<=s.r+T.BLADE){m.cut=Math.min(m.cut,m.sw);m.hitT=G.t}continue}
     const age=G.t-s.t0;if(s.def||s.pop||age<.1||age>shotLife(s))continue;
     const q=shotAt(s,age,L);if(Math.hypot(q.x-m.x,q.y-m.y+24)>s.r+T.BLADE)continue;
-    const v=swordShot(q.x,q.y),a=[q.x,q.y,v.x,v.y].map(Math.round);G.df.push([s.id,...a]);sendBack(s,...a);s.def.mine=true;m.cut=0;m.free=Math.max(m.free,.2);pop('Deflected!',m,BLUE);
+    const v=swordShot(q.x,q.y),a=[q.x,q.y,v.x,v.y].map(Math.round);G.df.push([s.id,...a]);sendBack(s,...a);s.def.mine=true;m.cut=0;m.hitT=G.t;m.free=Math.max(m.free,.2);pop('Deflected!',m,BLUE);
   }
 }
 /* which way the sword sends things: at the mouse, or at Cody if you play without one */
@@ -373,20 +379,12 @@ const BACK=2.4;
 function sendBack(s,x,y,vx,vy){if(s.def||s.pop)return;s.def={x,y,vx,vy,t:G.t};sfx('deflect');puff(x,y,8,BLUE,220);shake=Math.max(shake,4)}
 /* a deflected shot takes out any other spit it touches. Both are gone */
 function cancel(a,b){const c=G.c,q=c.shots.find(s=>s.id===a),z=c.shots.find(s=>s.id===b);if(q)q.hit=true;if(z&&!z.pop&&!z.def){const w=shotAt(z,G.t-z.t0,G.lvl);z.pop=G.t;puff(w.x,w.y,12,BLUE,260);sfx('block')}}
-/* ---------- the dash: filled by diving into perfect jumps, used with Shift ---------- */
-function dash(){
-  const m=G.me;if(m.st!=='run'||m.pit>0||m.stun>0||m.dashT>0||G.t<0||G.over)return;
-  if(m.dash<T.CHARGE){pop('Dash needs '+(T.CHARGE-m.dash)+' more',m,RED);sfx('empty');return}
-  const r=touch?0:(keys.has('KeyD')||keys.has('ArrowRight')?1:0)-(keys.has('KeyA')||keys.has('ArrowLeft')?1:0);
-  Object.assign(m,{dash:0,dashD:r||(Math.abs(m.vx)>60?Math.sign(m.vx):G.lvl.dir),dashT:T.DASHT,dashAt:G.t,vy:0,dive:false,free:Math.max(m.free,T.DASHT+.12)});
-  sfx('dash');puff(m.x,m.y-30,14,BLUE,260);shake=Math.max(shake,5);
-}
 const mouth=()=>({x:G.c.x-224*G.lvl.dir,y:G.c.y-G.c.hop-400});
 /* you cannot hurt him, but a hit makes him stumble for a moment */
 function bonk(){
   const c=G.c;if(G.mode==='menu')return;c.daze=Math.max(c.daze,T.STUMBLE);c.ouch=G.t;shake=Math.max(shake,9);sfx('hit');const m=mouth();puff(m.x,m.y,14,RED,320);
 }
-function revive(at,msg){const L=G.lvl,q=L.plat(at.x),m=G.me;Object.assign(m,newP(q.x+q.w/2,q.y),{top:m.top,safeT:1.5,free:1.5,last:q,face:L.dir,walls:Math.max(1,m.walls),hops:m.hops});pop(msg,m,BLUE)}
+function revive(at,msg){const L=G.lvl,q=L.plat(at.x),m=G.me;Object.assign(m,newP(q.x+q.w/2,q.y),{top:m.top,lives:1,safeT:1.5,free:1.5,last:q,face:L.dir,walls:Math.max(1,m.walls),hops:m.hops});pop(msg,m,BLUE)}
 
 /* ---------- player physics ---------- */
 const gain=(v,a)=>Math.max(0,a*(1-Math.abs(v)/T.MAX*.88));
@@ -400,14 +398,97 @@ function floorAt(L,x,y,up,solid){
   if(!solid)for(const w of allWalls)if(Math.abs(x-w.x)<=T.WALL/2+4&&w.y>=y-Math.min(up,14)&&!w.sprung&&(!f||w.y<f.y))f={y:w.y,b:w};
   return f;
 }
+/* ---------- strapped together: one body, two players. One runs, the other has the minigun and the platforms ----------
+   G.duo.who is the one running. Bots play both for now, so everything a player would do goes through these few functions. */
+const DUO=['Stick','Twig'];
+const newDuo=()=>({who:0,left:T.SWAP,pause:0,done:true,ammo:40,plats:2,aim:Math.PI,want:Math.PI,fire:false,cool:0,shots:[],n:0,burst:0,spin:0,think:0,placeT:-9,lag:0,held:null,late:-1,clutchT:null,wob:0});
+/* where the gunner sits. Everything on their body goes through here so it leans with a dive */
+function onBack(p,x,y){const f=p.face||1,r=p.dive&&!p.on?.95*f:0,X=x*f,Y=y+36,c=Math.cos(r),s=Math.sin(r);return[p.x+X*c-Y*s,p.y-36+X*s+Y*c]}
+const gunAt=p=>onBack(p,-26,-58);
+/* the gunner's platform goes where they aim, up ahead, not under your feet */
+function buildAt(x,y){
+  const u=G.duo,m=G.me;if(u.plats<1||m.st!=='run'||m.pit>0||G.over)return false;
+  const w={k:'wall',id:++G.wid,x,y,born:G.t};u.plats--;G.walls.push(w);allWalls.push(w);sfx('place');puff(x,y,8,BLUE,160);return true;
+}
+function stepDuo(dt,p,c,L){
+  const u=G.duo;u.left-=dt;u.cool-=dt;u.ammo=Math.min(T.AMMO,u.ammo+T.DRIP*dt);
+  if(p.st!=='run'){u.shots=[];return}
+  if(!(p.pit>0))gunner(dt,p,c,L);
+  u.aim+=clamp(Math.atan2(Math.sin(u.want-u.aim),Math.cos(u.want-u.aim)),-11*dt,11*dt);
+  if(u.fire&&u.cool<=0&&u.ammo>=1&&!(p.pit>0)&&!p.toss&&G.t>0){
+    u.cool=1/T.RATE;u.ammo--;u.n++;u.spin+=.9;u.flash=G.t;const[x,y]=gunAt(p),a=u.aim+(Math.random()-.5)*.09,X=Math.cos(a),Y=Math.sin(a);
+    u.shots.push({x:x+X*60,y:y+Y*60,vx:X*T.BULLET+p.vx,vy:Y*T.BULLET,t:0});if(u.n%2)sfx('shot');
+    /* the kick: shoot behind you to go faster, shoot down to stay up */
+    p.vx=clamp(p.vx-X*T.KICK,-T.MAX,T.MAX);if(!p.on)p.vy=Math.max(p.vy-Y*T.LIFTS,-1500);
+  }
+  for(const b of u.shots){
+    b.t+=dt;b.x+=b.vx*dt;b.y+=b.vy*dt;
+    for(const s of c.shots){const a=G.t-s.t0;if(s.def||s.pop||a<.05||a>shotLife(s))continue;const q=shotAt(s,a,L);
+      if(Math.hypot(q.x-b.x,q.y-b.y)<s.r+20){b.t=9;s.hp=(s.hp??T.TOUGH)-1;s.hurtT=G.t;puff(b.x,b.y,2,BLUE,160);if(s.hp<=0){s.pop=G.t;u.burst++;puff(q.x,q.y,10,BLUE,240);sfx('block')}break}}
+  }
+  u.shots=u.shots.filter(b=>b.t<.55);
+  /* time to switch: wait for a clean landing with nothing going on */
+  if(u.left<=0&&p.on&&p.landT<.02&&!(p.stun>0)&&!c.k&&!c.waves.length&&G.t-L.flipT>2&&G.t-L.lvT>1){u.pause=T.PAUSE;u.done=false;pops=[];sfx('warn')}
+}
+function stepPause(dt){
+  const u=G.duo,p=G.me;u.pause-=dt;
+  if(!u.done&&u.pause<T.PAUSE-.9){u.done=true;u.who^=1;puff(p.x,p.y-50,26,BLUE,340);sfx('swap')}
+  if(u.pause<=0){u.left=T.SWAP;p.landT=0;p.mercy=G.t+T.MERCY;p.free=Math.max(p.free,T.MERCY);sfx('go')}
+}
+/* ---- the bots ---- */
+/* seconds until the big wave arrives, or null */
+function waveIn(p,c){const w=c.waves.find(w=>w.big&&!w.hit&&(p.x-w.x)*w.d>0);if(!w)return null;const d=(p.x-w.x)*w.d;return Math.min(d,1400)/Math.max(200,Math.max(T.WAVEV,p.vx*w.d+850)-p.vx*w.d)+Math.log(1+Math.max(0,d-1400)*3/850)/3}
+function runner(p,c,L){
+  const u=G.duo;let i=bot(p,L);
+  /* people are late now and then, and sometimes freeze for a moment */
+  if(i.jumpP&&u.late<0)u.late=G.t+Math.max(0,(Math.random()-.35)*.09);i={...i,jumpP:false};
+  if(u.late>=0&&G.t>=u.late){u.late=-1;i.jumpP=i.jump=true}
+  if(u.lag>0){u.lag-=T.STEP;i={...u.held,jumpP:false,downP:false}}else{if(Math.random()<.004)u.lag=.12;u.held=i}
+  const w=waveIn(p,c);if(w!==null&&w<1.1)i={...i,down:false,downP:false};
+  /* the runner's own clutch is the last resort: well below the course, or a wave about to hit with no help coming */
+  const low=p.y-L.base(p.x);if(low<T.LOW+60)u.clutchT=null;else u.clutchT??=G.t+.1+Math.random()*.16;
+  const helped=G.t-u.placeT<.34;
+  if(p.walls>0&&!p.on&&p.vy>0&&!helped&&((u.clutchT!==null&&G.t>u.clutchT)||(w!==null&&w<.42&&w>.2)))placeWall();
+  return i;
+}
+function gunner(dt,p,c,L){
+  const u=G.duo,D=L.dir,[ox,oy]=gunAt(p);u.think-=dt;
+  /* platforms: look where the runner is about to be, and put one there when a fall or a wave needs it */
+  const w=waveIn(p,c),low=p.y-L.base(p.x),need=(!p.on&&p.vy>0&&low>T.LOW)||(w!==null&&w<.95&&w>.35);
+  if(need&&u.plats>0&&G.t-u.placeT>.6){
+    quiet=true;const q={...p};for(let a=0;a<.26;a+=1/60){ahead=a;stepP(q,{x:D,jump:true,jumpP:false,down:false,downP:false},1/60,L)}quiet=false;ahead=0;
+    if(!q.on&&q.vy>150&&!(q.pit>0)&&buildAt(q.x+(Math.random()-.5)*36,q.y))u.placeT=G.t}
+  if(u.think>0)return;u.think=.06;u.wob=(Math.random()-.5)*.1;
+  let best=null,bd=950;
+  for(const s of c.shots){const a=G.t-s.t0;if(s.def||s.pop||a<.25||a>shotLife(s))continue;const q=shotAt(s,a,L),n=shotAt(s,a+.05,L),r=Math.hypot(q.x-ox,q.y-oy),r2=Math.hypot(n.x-ox-p.vx*.05,n.y-oy);if(r2>r+2&&r>150)continue;if(r<bd){bd=r;best=s}}
+  if(best){let t=.1,x=0,y=0;const a=G.t-best.t0;for(let i=0;i<5;i++){const q=shotAt(best,a+t,L);x=q.x-ox-p.vx*t;y=q.y-oy;t=Math.min(.5,Math.hypot(x,y)/T.BULLET)}
+    u.want=Math.atan2(y,x)+u.wob;u.fire=Math.abs(Math.atan2(Math.sin(u.want-u.aim),Math.cos(u.want-u.aim)))<.16;return}
+  /* nothing to shoot: use the kick. Down when falling, behind when there is ammo to spare */
+  if(low>40&&p.vy>0&&!p.on){u.want=Math.PI/2;u.fire=u.ammo>4;return}
+  u.want=D>0?Math.PI-.12:.12;u.fire=(u.fire?u.ammo>T.AMMO*.45:u.ammo>T.AMMO*.7)&&p.vx*D<T.MAX-120&&Math.cos(u.aim)*D<-.8;
+}
 /* the reward for a perfect jump: speed, streak, and progress to a platform. Returns extra lift */
 function perfect(p){
   const hit=Math.min(p.fall||0,1500);p.combo++;push(p,hit*T.HOP+Math.min(p.combo,12)*12);
   pop('Perfect'+(p.combo>1?' x'+p.combo:''),p);sfx('perfect',p.combo);puff(p.x,p.y,6,INK);
-  if(p.walls<T.CARRY&&++p.hops>=T.EARN){p.hops=0;p.walls++;pop('+1 platform',p,BLUE);sfx('earn')}
-  /* a real dive straight into a perfect jump fills the dash */
-  if(p.slam&&p.dash<T.CHARGE){p.slam=false;if(++p.dash>=T.CHARGE){pop('Dash ready!',p,BLUE);sfx('ready')}else sfx('charge',p.dash)}
+  if(G.duo){
+    /* strapped together, the runner feeds the gunner: ammo for every perfect jump. Ten refill the clutch, or make a platform */
+    if(!quiet){const u=G.duo;u.ammo=Math.min(T.AMMO,u.ammo+T.FEED);if((p.walls<1||u.plats<T.CARRY)&&++p.hops>=T.EARN){p.hops=0;if(p.walls<1){p.walls=1;pop('Clutch back',p,BLUE)}else{u.plats++;pop('+1 platform',p,BLUE)}sfx('earn')}}
+  }else if(p.walls<T.CARRY&&++p.hops>=T.EARN){p.hops=0;p.walls++;pop('+1 platform',p,BLUE);sfx('earn')}
+  /* a real dive straight into a perfect jump, three times running, earns a life. A perfect jump without one starts again */
+  if(!p.slam)p.row=0;
+  else{p.slam=false;if(++p.row>=T.ROW){p.row=0;if(p.lives<T.MOST){p.lives++;pop('+1 life',p,BLUE);sfx('ready')}else pop('Lives full',p,BLUE)}else sfx('charge',p.row*2)}
   return clamp((hit-1000)*.2,0,90)+Math.min(p.combo,10)*6;
+}
+/* spit and the void cost a life. The last one ends your run */
+function loseLife(p){
+  p.row=0;if(quiet||G.mode!=='play'||p.st!=='run'||G.t<p.mercy)return;
+  p.mercy=G.t+T.MERCY;p.free=Math.max(p.free,T.MERCY);if(--p.lives>0)pop(p.lives===1?'Last life!':'-1 life',p,RED);else{p.lives=0;p.out=true;p.toss=null;gulp(p)}
+}
+/* a shockwave picks you up and throws you back towards Cody, always onto a platform and never right on top of him */
+function toss(p,d,far){
+  const L=G.lvl,room=(p.x-G.c.x)*L.dir-650,q=L.plat(p.x-d*clamp(room,0,far)),x=clamp(p.x-d*clamp(room,0,far),q.x+20,q.x+q.w-20);
+  Object.assign(p,{toss:{x0:p.x,y0:p.y,x1:x,y1:platY(q),t:0,up:far*.55},on:false,dive:false,slam:false,hold:false,combo:0,row:0,jb:0,vx:0,vy:0,peak:p.y,stun:T.TOSS+T.DIZZY,free:T.TOSS+T.DIZZY+.6,safeT:T.TOSS+T.DIZZY});
 }
 /* sugar drops: a little speed each, and a rush for five in a row */
 function eat(p,L){
@@ -423,11 +504,10 @@ function stepP(p,inp,dt,L){
   if(p.pit>0){p.pit-=dt;if(p.pit<=0&&!quiet)backUp(p,L);return}
   if(p.stun>0){p.stun-=dt;inp={x:0,jump:false,down:false}}
   if(inp.jumpP)p.jb=T.WINDOW;else if(p.jb>0){p.jb-=dt;if(p.jb<=0&&!p.on)p.spam=.25}
-  /* dashing: a flat burst that ignores gravity, goes through spit and smashes crates */
-  if(p.dashT>0){
-    p.dashT-=dt;p.landT-=dt;p.vy=0;p.dive=false;p.face=p.dashD;p.x+=p.dashD*T.DASHV*dt;p.peak=p.y;
-    for(const b of L.near(p.x))if(b.solid&&p.x+13>b.x&&p.x-13<b.x+b.w&&p.y>b.y+5&&p.y-46<b.y+b.h&&!gone(b)&&!quiet){G.broken.add(b.id);puff(b.x+24,b.y+24,9,INK,220);sfx('smash')}
-    if(p.dashT<=0)p.vx=p.dashD*clamp(Math.max(0,p.vx*p.dashD)+260,950,T.MAX);
+  /* thrown by a shockwave */
+  if(p.toss){
+    const o=p.toss={...p.toss,t:p.toss.t+dt},u=Math.min(1,o.t/T.TOSS);p.x=lerp(o.x0,o.x1,u);p.y=lerp(o.y0,o.y1,u)-o.up*4*u*(1-u);p.vx=p.vy=0;p.on=false;
+    if(u>=1){const q=L.plat(p.x);p.toss=null;p.x=clamp(p.x,q.x+20,q.x+q.w-20);p.y=platY(q);p.on=true;p.landT=9;p.last=q;p.fall=0;G.crumb.delete(q.id);puff(p.x,p.y,10,INK,220);sfx('land')}
     return}
   const dir=inp.x,turning=G.t<p.turn;if(dir)p.face=dir;
   if(p.on){
@@ -461,7 +541,7 @@ function stepP(p,inp,dt,L){
     const win=hopWindow(p),early=T.WINDOW-p.jb,ok=early<=win+1e-6&&p.landT<=win&&p.spam<=0;
     if(p.on&&ok&&Math.abs(p.vx)>200){
       up+=perfect(p);
-    }else{if(p.on&&p.combo>1)pop(p.landT>win?'Too late':'Too early',p,RED);p.combo=0;if(p.on&&p.dash<T.CHARGE)p.dash=0;sfx('jump')}
+    }else{if(p.on&&p.combo>1)pop(p.landT>win?'Too late':'Too early',p,RED);p.combo=0;p.row=0;sfx('jump')}
     p.slam=false;
     p.vy=-up-Math.abs(p.vx)*T.LIFT;p.on=false;p.coy=0;p.jb=0;p.dive=false;p.peak=p.y;
   }
@@ -488,13 +568,13 @@ function stepP(p,inp,dt,L){
       p.vx=clamp(p.vx,-T.MAX,T.MAX);p.fall=p.vy;if(p===G.me&&!quiet)G.dip.set(f.b.id,{t:G.t,a:f.b.k==='wall'?0:clamp(p.vy/1500,.25,1.2)*(f.b.kind==='drum'?26:f.b.w<260?20:9)});p.y=f.y;p.vy=0;p.on=true;p.landT=0;p.dive=false;p.hold=false;if(f.b.k==='plat')p.last=f.b;
       else if(f.b.k==='wall'){
         /* your platforms always throw you up. Under the course it is a clutch: back above it, further the later you left it */
-        const deep=f.y-L.base(p.x),clutch=deep>T.LOW;p.vy=-1.05*Math.sqrt(2*T.GUP*(clutch?deep*1.15+240:T.LAUNCH));p.on=false;p.hold=true;p.peak=p.y;p.landT=9;p.free=Math.max(p.free,.5);push(p,clutch?220:120);
+        const deep=f.y-L.base(p.x),clutch=deep>T.LOW;p.vy=-1.05*Math.sqrt(2*T.GUP*(clutch?deep*1.15+240:T.LAUNCH));p.on=false;p.hold=true;p.peak=p.y;p.landT=9;p.last=L.plat(p.x);p.free=Math.max(p.free,.5);push(p,clutch?220:120);
         pop(clutch?'CLUTCH!':'Launch!',p,BLUE);sfx(clutch?'clutch':'launch');puff(p.x,p.y,18,BLUE,320);if(p===G.me&&!quiet){shake=Math.max(shake,clutch?8:4);f.b.sprung=G.t}
       }
     }else p.y=ny;
-    if(p.y>L.base(p.x)+T.DEPTH){p.pit=.6;p.combo=0;p.vx=p.vy=0;if(p.last)p.x=backAt(p.last,L);sfx('fell')}
+    if(p.y>L.base(p.x)+T.DEPTH){p.pit=.6;p.combo=0;p.vx=p.vy=0;if(!p.last||(p.x-p.last.x)*D>1100)p.last=L.plat(p.x-D*600);p.x=backAt(p.last,L);sfx('fell');loseLife(p)}
   }
-  if(p.on){p.gy=p.y;if(p.landT>hopWindow(p)+.05&&p.combo){if(p.combo>2)pop('Streak lost',p,RED);p.combo=0}}
+  if(p.on){p.gy=p.y;if(p.landT>hopWindow(p)+.05){if(p.combo>2)pop('Streak lost',p,RED);p.combo=0;p.row=0}}
   p.top=Math.max(p.top,Math.abs(p.vx));p.ph+=Math.abs(p.vx)*dt*.045;
 }
 /* after a fall you go back to the platform you fell from, if Cody has not reached it */
@@ -522,7 +602,7 @@ function bot(p,L,c=G.c){
 /* Spit bubbles follow a fixed path from their launch time, so every player sees the same one.
    kind 0: lobbed, lands ahead of you. kind 1: skims along behind you, low or high.
    kind 2: flies in a straight line from any side and crosses your path MEET seconds after launch. */
-const LOB=1.35,AIR=1.15,MEET=1.4;
+const LOB=1.35,AIR=1.15,MEET=1.7;
 function shotAt(s,age,L){
   if(s.def){const u=G.t-s.def.t;return{x:s.def.x+s.def.vx*u,y:s.def.y+s.def.vy*u}}
   if(s.k===2)return{x:s.x0+s.a*age,y:s.y0+s.b*age};
@@ -538,25 +618,41 @@ function touchShots(p,c,L){
     const dy=q.y-clamp(q.y,p.y-46,p.y);if(dx*dx+dy*dy>s.r*s.r*.8)continue;
     if(!quiet)s.pop=G.t;
     if(!p.on&&p.vy>0&&p.y<q.y+8){p.vy=-860;p.hold=true;p.peak=p.y;p.dive=false;push(p,130);p.free=.25;pop('Bubble bounce',p,BLUE);sfx('bouncy');puff(q.x,q.y,10,RED,200);return false}
-    p.vx*=.5;p.vy=-430;p.on=false;p.dive=false;p.stun=.4;p.bub=.6;p.free=1.3;p.combo=0;p.peak=p.y;pop('Bubbled!',p,RED);sfx('bubble');return true;
+    p.vx*=.5;p.vy=-430;p.on=false;p.dive=false;p.stun=.4;p.bub=.6;p.free=1.3;p.combo=0;p.peak=p.y;pop('Bubbled!',p,RED);sfx('bubble');loseLife(p);return true;
   }
   return false;
 }
+/* fair play: spit closing in faster than you could react to bursts before it arrives. A big launch upwards counts, falling does not */
+function tooFast(p,c,L){
+  if(p.pit>0)return;
+  for(const s of c.shots){
+    const a=G.t-s.t0;if(s.def||s.pop||a<0||a>shotLife(s))continue;
+    const q=shotAt(s,a,L),n=shotAt(s,a+.02,L),x=q.x-p.x,y=q.y-p.y+24,r=Math.hypot(x,y);if(r>700||r<1)continue;s.nearT??=G.t;if(p.free>0)continue;
+    if(-(x*((n.x-q.x)/.02-p.vx)+y*((n.y-q.y)/.02-Math.min(0,p.vy+1000)))/r>T.FAIR||(r<230&&G.t-s.nearT<T.NOTICE)){s.pop=G.t;puff(q.x,q.y,6,RED,170)}
+  }
+}
+/* how much spit can be in the air for each player, how far apart it must arrive, and the sides it can come from */
+const spitCap=lv=>lv<2?3:lv<4?4:lv<7?5:6,spitGap=lv=>lv<4?.55:lv<7?.3:.15,spitFrom=lv=>lv<2?[0,-35]:lv<3?[0,-35,-65,-90,-125]:[0,-35,-65,-90,-125,50,90];
 function spit(c,L,dt,targets,prog){
   c.spit-=dt;if(c.spit>0||!targets.length||c.k||c.stun>0)return;
   const D=L.dir,g=targets[Math.random()*targets.length|0],n=1+(Math.random()<.5+prog*.4)+(Math.random()<.1+prog*.4);
   for(let i=0;i<n;i++){
-    const s={id:++c.sid,k:Math.random()<.5?2:Math.random()<.55?0:1,x0:c.x-D*230,y0:c.y-415,t0:G.t+i*.26,r:30};
+    const air=c.shots.filter(s=>!s.def&&!s.pop&&(s.to??g)===g);if(air.length>=spitCap(L.lv)+(G.duo?2:0))break;
+    const k=Math.random()<.5?2:Math.random()<.55?0:1,sx=k===1&&D*(g.x-c.x+D*230)>950?g.x-D*950:c.x-D*230,due=k===0?LOB:k===2?MEET:clamp(D*(g.x-sx)/300,.3,3.5);
+    /* wait for a clear moment, so you are never asked to dodge two at once early on */
+    let w=i*.26;while(w<1.1&&air.some(s=>Math.abs(s.due-G.t-w-due)<spitGap(L.lv)))w+=.05;if(w>=1.1)break;
+    const s={id:c.sid+1,to:g,due:G.t+w+due,k,x0:sx,y0:c.y-415,t0:G.t+w,r:30};c.sid++;
     if(s.k===2){
       /* pick a side: ahead, high ahead, overhead, behind and above, or up out of the void. Then aim where you will be */
-      const a=[0,-35,-65,-90,-125,50,90][Math.random()*7|0]*Math.PI/180,x=g.x+g.vx*i*.26,X=x+Math.max(g.vx*D,T.RUN*.8)*D*MEET+D*(Math.random()-.4)*160,Y=L.soft(X,70)-30-Math.random()*130;
+      const o=spitFrom(L.lv),a=o[Math.random()*o.length|0]*Math.PI/180,x=g.x+g.vx*w,X=x+Math.max(g.vx*D,T.RUN*.8)*D*MEET+D*(Math.random()-.4)*160,Y=L.soft(X,70)-30-Math.random()*130;
       s.x0=x+D*Math.cos(a)*1250;s.y0=L.soft(x,70)-90+Math.sin(a)*900;s.a=(X-s.x0)/MEET;s.b=(Y-s.y0)/MEET;s.r=25}
     else
-    if(s.k===0){const q=L.plat(g.x+D*(Math.max(g.vx*D,300)*LOB+80+i*230+Math.random()*260));s.r=26+Math.random()*10;s.a=q.x+s.r+Math.random()*Math.max(0,q.w-2*s.r);s.b=q.y}
-    else{if(D*(g.x-s.x0)>950)s.x0=g.x-D*950;s.a=D*(Math.max(g.vx*D,T.RUN)+300);s.b=Math.random()<.6?24:104;s.r=24}
+    /* lobs drop in from just behind you when he is far off, instead of streaking across the whole course */
+    if(s.k===0){const x=g.x+g.vx*w;if(D*(x-s.x0)>500){s.x0=x-D*500;s.y0=L.soft(s.x0,70)-415}const q=L.plat(g.x+D*(Math.max(g.vx*D,300)*(LOB+w)+80+Math.random()*260));s.r=26+Math.random()*10;s.a=q.x+s.r+Math.random()*Math.max(0,q.w-2*s.r);s.b=q.y}
+    else{s.x0+=g.vx*w;s.a=D*(Math.max(g.vx*D,T.RUN)+300);s.b=Math.random()<.6?24:104;s.r=24}
     c.shots.push(s);
   }
-  c.spit=lerp(.62,.4,prog)*(.8+Math.random()*.5);
+  c.spit=lerp(.8,.42,prog)*(.8+Math.random()*.5);
 }
 /* Things that change the course for everyone, in order: 0 Cody jumped over, 1 next level, 2 burp */
 function applyEvent(kind,ref,rear,xs=[]){
@@ -654,10 +750,10 @@ function creatureVsMe(p,c,dt){
     if(w.big){
       const up=L0.base(p.x)-p.y;if(up<-T.LOW)continue;
       if(up>=T.WAVE){push(p,240);p.free=Math.max(p.free,.4);pop('Over the shockwave!',p,BLUE);sfx('over')}
-      else{p.vx*=.35;p.vy=-520;p.on=false;p.dive=false;p.peak=p.y;p.stun=.55;p.combo=0;p.free=.8;shake=16;pop(up>120?'Not high enough!':'Flattened!',p,RED);sfx('hurt')}
+      else{toss(p,w.d,480);shake=16;pop(up>120?'Not high enough!':'Knocked back!',p,RED);sfx('hurt')}
       continue}
-    if(p.on){p.vx*=.6;p.vy=-300;p.on=false;p.peak=p.y;p.stun=.2;p.combo=0;pop('Jump the shockwave!',p,RED)}else{push(p,140);pop('Rode the shockwave',p,BLUE);sfx('rode')}}
-  touchShots(p,c,G.lvl);
+    if(p.on){toss(p,w.d,220);pop('Jump the shockwave!',p,RED);sfx('hurt')}else{push(p,140);pop('Rode the shockwave',p,BLUE);sfx('rode')}}
+  tooFast(p,c,G.lvl);touchShots(p,c,G.lvl);if(p.st!=='run')return;
   if(r<8&&p.safeT<=0&&c.stun<=0&&c.k!=='leap'&&c.calm<=0)gulp(p);
 }
 function takePepper(id,at){
@@ -674,20 +770,19 @@ addEventListener('keydown',e=>{
   if(e.code==='Escape'&&G.mode==='play'){$('quit').click();return}
   if(G.mode!=='play'||menuOpen)return;
   if(isJ(e.code)||isD(e.code)||e.code.startsWith('Arrow'))e.preventDefault();
+  if(G.duo){if(e.code==='KeyM')$('mute').click();if(e.code==='KeyR'&&!e.repeat)$('watch').click();return}
   if(e.repeat)return;touch=false;keys.add(e.code);if(isJ(e.code))jP=true;if(isD(e.code))dP=true;
   if(e.code==='KeyR'&&!net)startRun({id:Date.now(),seed:Math.random()*1e9|0,stage:0});
   if(e.code==='KeyE'||e.code==='KeyJ')slash();if(e.code==='KeyF'||e.code==='KeyK')placeWall();
-  if(e.code==='ShiftLeft'||e.code==='ShiftRight'||e.code==='KeyQ')dash();
   if(e.code==='KeyM')$('mute').click();
 });
 addEventListener('keyup',e=>keys.delete(e.code));
 addEventListener('blur',()=>{keys.clear();fingers.clear()});
-/* mouse: left click the sword, right click a platform. touch: high up, left is the sword, the middle dashes and right is a platform */
+/* mouse: left click the sword, right click a platform. touch: high up, left is the sword and right is a platform */
 const mouse={x:0,y:0,seen:false};
 cv.addEventListener('pointerdown',e=>{
-  if(G.mode!=='play'||menuOpen)return;wake();const t=e.pointerType==='touch';if(t)touch=true;else{mouse.x=e.clientX;mouse.y=e.clientY;mouse.seen=true}
+  if(G.mode!=='play'||menuOpen)return;wake();if(G.duo)return;const t=e.pointerType==='touch';if(t)touch=true;else{mouse.x=e.clientX;mouse.y=e.clientY;mouse.seen=true}
   if(t&&e.clientY>innerHeight*.45){const j=e.clientX>innerWidth/2;fingers.set(e.pointerId,j?'j':'d');j?jP=true:dP=true;return}
-  if(t&&Math.abs(e.clientX/innerWidth-.5)<.16){dash();return}
   if(t?e.clientX<innerWidth/2:e.button===0)slash();else if(t||e.button===2)placeWall();
 });
 addEventListener('pointermove',e=>{
@@ -788,7 +883,7 @@ function sendNet(now){
   if(joinedAt&&lastSelf&&now-lastSelf>3500&&others.size)settle();  /* was asleep: give up hosting */
   lastSend=lastSelf=now;const m=G.me,c=G.c,r=G.mode==='play'?G.run:null,R=Math.round;
   const d={n:me8(),j:joinedAt,i:++tick,r:r?r.id:0,s:r?m.st:'run',pep:r?G.pep:[],df:r?G.df.slice(-12):[],x:r?G.hits.slice(-12):[],w:r?G.walls.map(w=>[w.id,R(w.x),R(w.y),R((G.t-w.born)*100)/100]):[],e:r?R(G.endT*100)/100:0,
-    p:r?[R(m.x),R(m.y),R(m.vx),0,(m.on?1:0)|(m.face<0?2:0)|(m.pit>0?4:0)|(m.dive?8:0)|(m.bub>0?16:0)|(G.t-m.swT<.15?32:0)|(m.dashT>0?64:0)]:null,
+    p:r?[R(m.x),R(m.y),R(m.vx),0,(m.on?1:0)|(m.face<0?2:0)|(m.pit>0?4:0)|(m.dive?8:0)|(m.bub>0?16:0)|(G.t-m.swT<.15?32:0)|(m.stun>0?64:0)]:null,
     h:isHost()?{run:r,stage:G.stage,t:R(G.t*100)/100,over:G.over,f:r?G.lvl.flips.slice(-40):[],lt:r?R((G.t-G.lvl.lvT)*100)/100:0,fn:r?G.lvl.flips.length:0,b:r?c.shots.slice(-14).map(s=>[s.id,s.k,R(s.x0),R(s.y0),R(s.a),R(s.b),R(s.t0*100)/100,R(s.r)]):[],c:r?[R(c.x),R(c.v),c.k,c.n,R(c.el*100)/100,Math.max(0,R(c.stun*100)/100)]:null}:null};
   net.send(d);
 }
@@ -798,7 +893,7 @@ function moveOthers(now,dt){
     const A=b[i],B=b[i+1];
     if(B&&A.t<=t){const k=(t-A.t)/(B.t-A.t);o.x=lerp(A.x,B.x,k);o.y=lerp(A.y,B.y,k)}
     else{const k=clamp((t-A.t)/1000,0,.25);o.x=A.x+A.vx*k;o.y=A.y}
-    o.vx=A.vx;o.ang=A.ang;o.on=!!(A.f&1);o.face=A.f&2?-1:1;o.pit=A.f&4?1:0;o.dive=!!(A.f&8);o.bub=A.f&16?1:0;if(A.f&32){if(!o.cutting)o.swT=G.t}o.cutting=!!(A.f&32);if(A.f&64)o.dashAt=G.t;o.dashT=A.f&64?.1:0;o.ph+=Math.abs(o.vx)*dt*.045;
+    o.vx=A.vx;o.ang=A.ang;o.on=!!(A.f&1);o.face=A.f&2?-1:1;o.pit=A.f&4?1:0;o.dive=!!(A.f&8);o.bub=A.f&16?1:0;if(A.f&32){if(!o.cutting)o.swT=G.t}o.cutting=!!(A.f&32);o.stun=A.f&64?.1:0;o.ph+=Math.abs(o.vx)*dt*.045;
   }
 }
 const mates=()=>G.run&&net?[...others.values()].filter(o=>o.r===G.run.id&&o.buf.length):[];
@@ -806,27 +901,28 @@ const mates=()=>G.run&&net?[...others.values()].filter(o=>o.r===G.run.id&&o.buf.
 /* ---------- run flow ---------- */
 function show(id){for(const s of['menu','help','lobby','over'])$(s).hidden=s!==id;menuOpen=id;$('top').hidden=G.mode!=='play'}
 function startRun(run){
-  G.run=run;G.stage=run.stage;G.mode='play';G.lvl=build(run.seed);G.me=newP(200+Math.random()*90);G.me.y=0;G.c=newC();G.t=-2.4;
+  G.run=run;G.stage=run.stage;G.mode='play';G.duo=run.duo?newDuo():null;G.lvl=build(run.seed);G.me=newP(200+Math.random()*90);G.me.y=0;G.c=newC();G.t=-2.4;
   G.taken=new Set();G.broken=new Set();G.crumb=new Map();G.dip=new Map();G.got=new Set();G.walls=[];G.df=[];G.hits=[];G.seenHits=new Set();allWalls=[];G.pep=[];G.over=false;G.overT=0;G.endT=0;pops=[];dust=[];keys.clear();jP=dP=false;for(const o of others.values())o.scarf=[];
   cam.x=G.me.x;cam.y=G.me.y;show(null);document.activeElement?.blur?.();
 }
 function finish(){
   G.over=true;const m=G.me,L=G.lvl,c=G.c,best=store.get('best4',{}),team=mates(),secs=Math.round(G.t);let rec=false;
   if(L.lv>(best.lv||0)){best.lv=L.lv;rec=true}if(secs>(best.s||0)){best.s=secs;rec=true}
-  if(rec)store.set('best4',best);
-  $('ovT').textContent='Cody ate you';
-  $('ovS').textContent='You reached level '+L.lv+' and lasted '+secs+' seconds. Top speed '+Math.round(m.top*.09)+' km/h.'+(rec?' New best!':'');
+  if(G.duo)rec=false;if(rec)store.set('best4',best);
+  $('ovT').textContent=m.out?'Out of lives':'Cody ate you';
+  if(G.duo)$('ovT').textContent=m.out?'The bots ran out of lives':'Cody ate the bots';
+  $('ovS').textContent=(G.duo?'They burst '+G.duo.burst+' spit bubbles. They':'You')+' reached level '+L.lv+' and lasted '+secs+' seconds. Top speed '+Math.round(m.top*.09)+' km/h.'+(rec?' New best!':'');
   list($('ovL'),team.length?[{n:me8()+' (you)',c:myCol(),s:m.st},...team.map(o=>({n:o.n,c:colOf(o),s:o.st}))].map(q=>({...q,s:q.s==='eaten'?'Eaten':'Alive'})):[]);
-  const h=isHost();$('again').disabled=!h;$('again').textContent=h?'Run again':'Waiting for host';$('toMenu').textContent=net?(h?'Back to room':'Leave room'):'Menu';
+  const h=isHost();$('again').disabled=!h;$('again').textContent=G.duo?'Watch again':h?'Run again':'Waiting for host';$('toMenu').textContent=net?(h?'Back to room':'Leave room'):'Menu';
   drawStages();show('over');$('again').focus();
 }
 function toLobby(){G.mode='menu';G.run=null;G.over=false;attract();show('lobby')}
 function toMenu(){net?.leave();net=null;others.clear();hostId=null;G.mode='menu';G.run=null;if(location.hash.startsWith('#join'))try{history.replaceState(null,'',' ')}catch{}attract();drawStages();show('menu')}
-function attract(){G.lvl=build(7);G.me=newP(700);G.c=newC();G.c.x=350;G.t=1;G.broken=new Set();G.crumb=new Map();G.dip=new Map();G.got=new Set();G.walls=[];allWalls=[];G.taken=new Set();G.over=false;pops=[];cam.x=700;cam.y=G.me.y}
+function attract(){G.duo=null;G.lvl=build(7);G.me=newP(700);G.c=newC();G.c.x=350;G.t=1;G.broken=new Set();G.crumb=new Map();G.dip=new Map();G.got=new Set();G.walls=[];allWalls=[];G.taken=new Set();G.over=false;pops=[];cam.x=700;cam.y=G.me.y}
 const order=()=>[{id:myId,j:joinedAt||Infinity},...others.values()].sort((a,b)=>a.j-b.j||(a.id<b.id?-1:1));
 const colOf=o=>COL[Math.max(0,order().findIndex(q=>q.id===o.id))%4],myCol=()=>net?colOf({id:myId}):COL[0];
 function list(ul,items){ul.replaceChildren(...items.map(q=>{const l=document.createElement('li'),i=document.createElement('canvas'),a=document.createElement('span'),b=document.createElement('span');i.width=i.height=84;{const was=g;g=i.getContext('2d');g.scale(1.55,1.55);LW=3.4;head(29,31,q.c,'',1);g=was}a.textContent=q.n;b.textContent=q.s;l.append(i,a,b);return l}))}
-function drawStages(){const b=store.get('best4',{});$('best').textContent=b.lv?'Your best: level '+b.lv+(b.s?', '+b.s+' seconds':''):''}
+function drawStages(){const b=store.get('best4',{});$('best').textContent=b.lv?'Best: level '+b.lv+(b.s?', '+b.s+' seconds':''):'Best: nothing yet'}
 let lobSig='';
 function drawLobby(){
   const h=isHost(),sig=[h,G.stage,myId,hostId,me8(),...[...others.values()].map(o=>o.id+o.n+o.j)].join();if(sig===lobSig)return;lobSig=sig;
@@ -836,7 +932,7 @@ function drawLobby(){
   $('lobbyMsg').textContent=net.local?'Test room: this only links tabs in this browser. Use the published page to play online.':'';drawStages();
 }
 async function enter(code,mine){
-  if(busy)return;busy=true;$('netMsg').textContent='Connecting…';$('host').disabled=$('join').disabled=true;
+  if(busy||SOLO)return;busy=true;$('netMsg').textContent='Connecting…';$('host').disabled=$('join').disabled=true;
   try{net=await openRoom(code,mine);joinedAt=mine?Date.now():0;settleAt=performance.now()+2500;lastSelf=0;hostId=null;myId=net.peers().find(q=>q.mine)?.id??null;others.clear();lobSig='';
     try{history.replaceState(null,'','#join-'+code.toLowerCase())}catch{}
     $('netMsg').textContent='';toLobby();
@@ -847,24 +943,28 @@ async function enter(code,mine){
 $('solo').onclick=()=>{wake();startRun({id:Date.now(),seed:Math.random()*1e9|0,stage:G.stage})};
 $('host').onclick=()=>{wake();let c='';for(let i=0;i<4;i++)c+='ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.random()*24|0];enter(c,true)};
 $('join').onclick=()=>{wake();const c=$('code').value.trim().toUpperCase();/^[A-Z0-9]{4}$/.test(c)?enter(c):$('netMsg').textContent='Type the 4 letter code your friend sees.'};
-$('start').onclick=$('again').onclick=()=>{if(isHost())startRun({id:Date.now(),seed:Math.random()*1e9|0,stage:G.stage})};
+$('start').onclick=$('again').onclick=()=>{if(isHost())startRun({id:Date.now(),seed:Math.random()*1e9|0,stage:G.stage,duo:!!G.duo})};
+$('watch').onclick=()=>{wake();startRun({id:Date.now(),seed:Math.random()*1e9|0,stage:0,duo:true})};
 $('invite').onclick=()=>navigator.clipboard.writeText(location.href).then(()=>{$('invite').textContent='Link copied'},()=>{$('lobbyMsg').textContent='Copy the address from your browser bar and send that.'});$('leave').onclick=toMenu;$('toMenu').onclick=()=>net&&isHost()?toLobby():toMenu();$('quit').onclick=()=>net&&isHost()?toLobby():toMenu();
 $('how').onclick=()=>show('help');$('helpOk').onclick=()=>show('menu');
 /* one button steps through full, low and off, with a tap so you can hear the level */
 const volName=()=>{$('mute').textContent=['Sound off','Sound on','Sound low'][vol?3-vol:0]};
 $('mute').onclick=()=>{vol=vol?vol-1:2;store.set('vol',vol);if(master)master.gain.setTargetAtTime(LOUD[vol]*.45,ac.currentTime,.02);sfx('perfect',4);volName();$('mute').blur()};volName();
 $('name').value=store.get('name','');$('name').oninput=()=>store.set('name',$('name').value);
-{const m=/^#join-([a-z0-9]{4})$/.exec(location.hash);if(m){$('code').value=m[1].toUpperCase();$('netMsg').textContent='Press Join room to play with your friend.'}}
+if(SOLO){$('coop').style.display='none';$('watch').hidden=true;$('soon').hidden=false}
+else{const m=/^#join-([a-z0-9]{4})$/.exec(location.hash);if(m){$('code').value=m[1].toUpperCase();$('netMsg').textContent='Press Join room to play with your friend.'}}
 
 /* ---------- simulation step ---------- */
 function step(dt,inp){
+  if(G.duo&&G.duo.pause>0){stepPause(dt);return}
   const L=G.lvl,p=G.me,c=G.c,demo=G.mode==='menu';G.t+=dt;
   if(demo){stepP(p,bot(p,L),dt,L);eat(p,L);c.v=lerp(c.v,clamp(p.x-330-c.x,-200,200)*2+p.vx,.03);c.x+=c.v*dt;c.el+=dt;c.y=lerp(c.y,L.soft(c.x-230,300),.06);c.open=lerp(c.open,G.t-c.spitT<.3?.55:0,.1);spit(c,L,dt,[p],.2);tidyShots(c);if(c.shots.some(s=>!s.def&&G.t-s.t0>.5&&Math.hypot(shotAt(s,G.t-s.t0,L).x-p.x,shotAt(s,G.t-s.t0,L).y-p.y+24)<s.r+T.BLADE))slash();stepSword(p,c,L,dt);touchShots(p,c,L);if(p.st!=='run'||p.x>30000)attract();return}
   if(G.t<0)inp={x:0};
   const team=mates(),D=L.dir;stepWalls(L,c);stepSword(p,c,L,dt);
   if(p.st==='run'){
     p.draft=team.some(o=>o.st==='run'&&(o.x-p.x)*D>20&&(o.x-p.x)*D<260&&Math.abs(o.y-p.y)<120&&o.vx*D>300);
-    stepP(p,inp,dt,L);eat(p,L);
+    if(G.duo&&G.t>=0)inp=p.pit>0?{x:0}:runner(p,c,L);
+    stepP(p,inp,dt,L);eat(p,L);if(G.duo)stepDuo(dt,p,c,L);
     if(!p.on&&p.vy>0&&!(p.pit>0))for(const o of team)if(o.st==='run'&&!o.pit&&Math.abs(o.x-p.x)<30&&p.y>o.y-62&&p.y<o.y-20){p.vy=-1000;p.hold=true;p.peak=p.y;p.dive=false;push(p,280);pop('Leapfrog!',p,BLUE);sfx('bouncy');puff(p.x,p.y,8,INK)}
     if(!(p.pit>0))for(const q of L.peppers)if(!G.taken.has(q.id)&&Math.abs(q.x-p.x)<40&&q.y>p.y-75&&q.y<p.y+25){G.pep.push(q.id);takePepper(q.id,p);pop('Pepper! It burns',p,BLUE)}
   }
@@ -977,7 +1077,7 @@ function head(x,y,hair,mood,w){
 function drawRunner(p,hair,name,t){
   if(p.st==='eaten'||p.pit>0)return;
   const f=p.face||1,sp=clamp(Math.abs(p.vx||0)/1000,0,1.2),cut=(G.t-(p.swT??-9))/.2,air=!p.on,vy=p.vy||0,a=p.ph||0,mad=cut>=0&&cut<1.4;let q;
-  if(p.dashT>0)q=[1.15,-1,.15,-1.35,.3,1.7,0,-1.9,0];
+  if(p.stun>0){const w=.4*Math.sin(t*(p.on?9:22));q=p.on?[.35+w*.5,.25,.3,-.35,.2,.5+w,.3,-.7+w,-.3]:[-.6,1+w,.7,.3-w,.6,2+w,.4,-2+w,-.4]}
   else if(p.on){const A=.5+.5*Math.min(1,sp),s=Math.sin(a),k=Math.cos(a);
     q=sp<.04?[0,.16,0,-.16,0,.3,.25,-.3,-.1]:[.1+sp*.26,.2+A*s,.2+A*1.35*Math.max(0,k),.2-A*s,.2+A*1.35*Math.max(0,-k),-A*1.1*s,1.2,A*1.1*s,1.2]}
   else if(p.dive)q=[.25,-.1,.25,-.35,.3,2.9,0,2.6,.1];
@@ -992,16 +1092,33 @@ function drawRunner(p,hair,name,t){
   const hy=-34+(p.on?Math.abs(Math.sin(a))*3*Math.min(1,sp*2):0),nx=Math.sin(q[0])*25,ny=hy-Math.cos(q[0])*25,line=(b,k={})=>pen(b,{w,wob:.25,...k});
   const limb=(x,y,u,v,m,n)=>{const x1=x+Math.sin(u)*m,y1=y+Math.cos(u)*m,x2=x1+Math.sin(v)*n,y2=y1+Math.cos(v)*n;line([[x,y],[x1,y1],[x2,y2]]);return[x2,y2]};
   const sword=(x,y,r)=>{const s=Math.sin(r),k=-Math.cos(r);line([[x-s*8,y-k*8],[x+s*52,y+k*52]],{w:w*.95});line([[x+s*7-k*8,y+k*7+s*8],[x+s*7+k*8,y+k*7-s*8]],{w:w*.95})};
-  if(!mad)sword(nx-11,ny-2,2.45);
+  if(!mad&&!G.duo)sword(nx-11,ny-2,2.45);
   limb(0,hy,q[3],q[3]-q[4],17,17);limb(0,hy,q[1],q[1]-q[2],17,17);line([[nx,ny],[nx*.45-1,(ny+hy)/2],[0,hy]],{curve:1});
   limb(nx,ny+5,q[7],q[7]+q[8],14,14);
   if(mad){const r=(p.side||1)>0?lerp(-.6,2.6,Math.min(1,cut*1.6)):lerp(2.6,-.6,Math.min(1,cut*1.6)),hx=nx+Math.sin(r)*20,h2=ny+5-Math.cos(r)*20;line([[nx,ny+5],[hx,h2]]);sword(hx,h2,r)}
   else limb(nx,ny+5,q[5],q[5]+q[6],14,14);
-  head(nx+3,ny-12,hair,mad?'mad':air&&vy>700?'wow':'',w);
+  head(nx+3,ny-12,hair,mad?'mad':p.stun>0||(air&&vy>700)?'wow':'',w);
   g.restore();
   if(p.bub>0)drawBubble(p.x,p.y-40,52);
+  /* dizzy: little loops going round the head */
+  else if(p.stun>0){seed(710);for(let i=0;i<3;i++){const u=t*6+i*TAU/3;ring(p.x+Math.cos(u)*30,p.y-92+Math.sin(u)*8,5,5,{c:RED,w:.6})}}
   if(name)text(name,p.x,p.y-130,24,INK);
 }
+/* the gunner, strapped on back to back, and the minigun */
+function drawGunner(p,hair,t){
+  if(p.st!=='run'||p.pit>0)return;const u=G.duo,a=u.aim,X=Math.cos(a),Y=Math.sin(a),w=.62,at=(x,y)=>onBack(p,x,y),k=6*Math.sin((p.ph||0)*1.3),line=(b,o={})=>pen(b,{w,wob:.25,...o});
+  seed(810);const hip=at(-9,-44),neck=at(-23,-65),[gx,gy]=gunAt(p),hot=G.t-(u.flash??-9)<.07;
+  line([hip,at(-25,-38+k*.4),at(-27+k,-19)]);line([hip,at(-20,-32-k*.4),at(-18-k,-15)]);line([hip,neck]);
+  line([at(5,-58),at(-8,-49),at(-20,-52)],{c:BLUE,w:.8});
+  const hd=at(-31,-79);g.save();g.translate(hd[0],hd[1]);g.scale((X<0?-1:1)*1.05,1.05);head(0,0,hair,hot?'mad':'',w);g.restore();
+  const P=(f,s)=>[gx+X*f-Y*s,gy+Y*f+X*s],kick=hot?-5:0;
+  line([neck,P(6+kick,6),P(20+kick,3)]);line([neck,P(2+kick,-2),P(8+kick,0)]);
+  pen([P(6+kick,-8),P(28+kick,-8),P(28+kick,8),P(6+kick,8)],{close:1,fill:'#fff',w:.8,hand:.4});
+  for(const i of[0,1,2]){const s=7*Math.sin(u.spin+i*TAU/3);pen([P(28+kick,s),P(60+kick,s)],{w:.75,wob:.15,hand:.3})}
+  pen([P(56+kick,-8),P(56+kick,8)],{w:.9,hand:.3});
+  if(hot)for(const s of[-.5,0,.5])pen([P(66,s*8),P(82+Math.random()*14,s*26)],{c:BLUE,w:.8,wob:.2});
+}
+function drawBullets(u){let i=0;for(const b of u.shots){const m=Math.hypot(b.vx,b.vy);seed(840+(i++%6)*3);pen([[b.x,b.y],[b.x-b.vx/m*24,b.y-b.vy/m*24]],{c:BLUE,w:.75,wob:.15,hand:.3})}}
 /* Cody, traced from the original sketch: squashed head, eyes that do not agree, flat mouth, never changes expression */
 const CP=(a=>{for(const k in a)a[k]=a[k].map(([x,y])=>[(x-345)*.8,(y-86)*.8-612]);return a})({
   body:[[132,255],[80,265],[45,290],[24,350],[-8,450],[-48,560],[-64,690],[-36,810],[50,900],[190,942],[345,950],[510,940],[650,895],[738,800],[764,680],[758,550],[738,425],[700,345],[655,290],[610,276],[530,279]],
@@ -1082,7 +1199,7 @@ function render(now,dt){
   g.save();g.translate(W/2+(Math.random()-.5)*sh,H*.6+(Math.random()-.5)*sh);g.scale(cam.s,cam.s);g.translate(-cam.x,-cam.y);LW=lw/cam.s;world=true;
   const x0=cam.x-vw/2-80,x1=cam.x+vw/2+80,yb=cam.y+H*.4/cam.s,seen=q=>q.x<x1&&q.x+(q.w||0)>x0;
   for(const q of L.trees)if(q.x>x0-150&&q.x<x1+150)drawTree(q);
-  const high=c.k==='leap',body=()=>drawCody(c,D,t,[...(p.st==='eaten'?[myCol()]:[]),...team.filter(o=>o.st==='eaten').map(colOf)],yb);
+  const high=c.k==='leap',body=()=>drawCody(c,D,t,[...(p.st==='eaten'?G.duo?[0,1]:[myCol()]:[]),...team.filter(o=>o.st==='eaten').map(colOf)],yb);
   if(!high)body();
   const ft=G.t-L.goneT;if(ft<1.1)for(const q of L.gone)if(seen(q)){const y=ft*ft*2600+ft*60;g.save();g.translate(q.x+q.w/2,y);g.rotate(((q.id%5)-2)*.16*ft);g.translate(-q.x-q.w/2,0);drawPlat(q,t);g.restore()}
   for(const q of L.plats)if(seen(q)){const u=rise(q)+(c.k==='burp'&&c.el<1.1&&G.t-L.burpT>1.2&&D*(q.x-p.x)>350&&!calm?Math.sin(t*70+q.id)*11*c.el:0)+(q.kind==='drum'?0:dip(q.id));g.translate(0,u);drawPlat(q,t);g.translate(0,-u)}
@@ -1109,16 +1226,16 @@ function render(now,dt){
   for(const d of dust){d.t+=dt;d.x+=d.vx*dt;d.y+=d.vy*dt;d.vy+=260*dt;const r=d.r*(1-d.t/.6);el(d.x,d.y,r*.75,r*.75,d.c)}dust=dust.filter(d=>d.t<.6);
   if(Math.abs(p.vx)>620&&p.st==='run'&&!(p.pit>0)){const s=Math.sign(p.vx);for(let i=0;i<4;i++){const k=(t*3+i*.27)%1,y=p.y-64+i*17,x=p.x-s*(44+k*130);seed(670+i*3);pen([[x,y],[x-p.vx*.07,y]],{w:.55,wob:.4})}}
   if(high)body();
-  /* dash streaks, and the way the sword will send a shot when one is close */
-  for(const o of[p,...team]){const e=G.t-(o.dashAt??-9);if(o.st==='run'&&e>=0&&e<T.DASHT+.16){const s=o.dashD&&o===p?o.dashD:Math.sign(o.vx)||D,k=1-clamp((e-T.DASHT)/.16,0,1);seed(690);g.globalAlpha=k;for(let i=0;i<6;i++){const y=o.y-78+i*14,l=(150+NT[i*7+boil]*70)*Math.min(1,e*12);pen([[o.x-s*26,y],[o.x-s*(26+l),y]],{c:BLUE,w:.9,wob:.4})}g.globalAlpha=1}}
-  if(play&&p.st==='run'&&!(p.pit>0)&&!touch&&mouse.seen&&c.shots.some(s=>{const a=G.t-s.t0;if(s.def||s.pop||a<0||a>shotLife(s))return false;const q=shotAt(s,a,L);return Math.hypot(q.x-p.x,q.y-p.y+36)<430})){const a=swordAngle(),x=Math.cos(a),y=Math.sin(a);seed(695);pen([[p.x+x*62,p.y-36+y*62],[p.x+x*150,p.y-36+y*150]],{c:BLUE,w:.7,dash:12});arrow(p.x+x*156,p.y-36+y*156,15,x,y,BLUE,.8)}
+  /* the way the sword will send a shot when one is close */
+  if(play&&!G.duo&&p.st==='run'&&!(p.pit>0)&&!touch&&mouse.seen&&c.shots.some(s=>{const a=G.t-s.t0;if(s.def||s.pop||a<0||a>shotLife(s))return false;const q=shotAt(s,a,L);return Math.hypot(q.x-p.x,q.y-p.y+36)<430})){const a=swordAngle(),x=Math.cos(a),y=Math.sin(a);seed(695);pen([[p.x+x*62,p.y-36+y*62],[p.x+x*150,p.y-36+y*150]],{c:BLUE,w:.7,dash:12});arrow(p.x+x*156,p.y-36+y*156,15,x,y,BLUE,.8)}
   for(const o of team)drawRunner(o,colOf(o),o.n,t);
-  g.save();if(p.on&&p.last&&p.last.kind!=='drum')g.translate(0,dip(p.last.id));drawRunner(p,myCol(),'',t);g.restore();
+  g.save();if(p.on&&p.last&&p.last.kind!=='drum')g.translate(0,dip(p.last.id));if(G.duo){drawBullets(G.duo);drawGunner(p,G.duo.who^1,t)}drawRunner(p,G.duo?G.duo.who:myCol(),'',t);g.restore();
   if(play&&p.st==='run'&&p.walls>0&&!(p.pit>0)&&!G.over&&plummet(p)&&p.y>L.base(p.x)+T.LOW)drawWall(under(p),true);
   for(const q of pops){q.t+=dt;g.globalAlpha=clamp(3-q.t*3,0,1);text(q.s,p.st==='run'?p.x:q.x,Math.min(p.y,cam.y+200)-124-q.t*55-25/Math.max(cam.s,.5)*(pops.length-1-pops.indexOf(q)),20/Math.max(cam.s,.5),q.c)}g.globalAlpha=1;pops=pops.filter(q=>q.t<1);
   g.restore();LW=lw;world=false;
   if(play&&!G.over)hud(t,team);
 }
+const heart=(x,y,r,c,on)=>pen([[x,y+r],[x-r,y-r*.1],[x-r*.8,y-r*.85],[x-r*.3,y-r*.9],[x,y-r*.35],[x+r*.4,y-r*.95],[x+r*.9,y-r*.75],[x+r,y]],{close:1,c,w:.8,wob:.25,hand:.4,fill:on?c:'#fff'});
 function hud(t,team){
   const p=G.me,c=G.c,L=G.lvl,D=L.dir,s=clamp(W/900,.62,1);LW=lw*.72;seed(5);
   /* level and clock top left */
@@ -1136,17 +1253,28 @@ function hud(t,team){
     if(away&&c.k!=='leap')text('Cody is '+Math.round((p.x-c.x)*D/40)+' m behind',D>0?18:W-18,30+64*s,20*s,INK,D>0?'left':'right');
     else if(p.pull>.25)text('He is pulling you in!',D>0?18:W-18,30+64*s,20*s,RED,D>0?'left':'right');
     /* platforms you are holding, perfect jumps towards the next one, and your streak */
-    if(p.walls<T.CARRY)for(let i=0;i<T.EARN;i++){const x=W/2+(i-(T.EARN-1)/2)*19;ring(x,by-122,5.5,5.5,{w:.65,wob:.15,fill:'#fff'});if(i<p.hops)el(x,by-122,4.6,4.6,BLUE)}
+    if(G.duo?p.walls<1||G.duo.plats<T.CARRY:p.walls<T.CARRY)for(let i=0;i<T.EARN;i++){const x=W/2+(i-(T.EARN-1)/2)*19;ring(x,by-122,5.5,5.5,{w:.65,wob:.15,fill:'#fff'});if(i<p.hops)el(x,by-122,4.6,4.6,BLUE)}
     if(p.combo>1)text('x'+p.combo,W/2+106,by-96,28*s,BLUE,'left');
-    for(let i=0;i<T.CARRY;i++){const x=W/2+(i-(T.CARRY-1)/2)*60,y=by-96,on=i<p.walls;box(x-24,y-6,48,12,{c:on?BLUE:FAR,w:.9,wob:.4});if(on)scrib(x-18,y-2,36,5,{c:BLUE,w:.6})}
-    /* dash meter: one stroke per dive into a perfect jump */
-    {const n=T.CHARGE,w=Math.min(96,W/2-122),x=W/2-108-w,y=by-103,full=p.dash>=n;box(x,y,w,20,{c:full?BLUE:INK,w:.9,wob:.4});for(let i=0;i<p.dash;i++){const a=x+7+i*(w-10)/n;pen([[a,y+16],[a+(w-10)/n*.62,y+4]],{c:BLUE,w:1.5,wob:.2})}
-      text(full?(touch?'Dash!':'Shift!'):'Dash',x+w/2,y+35,(full?21+(calm?0:2*Math.sin(t*9)):16)*Math.max(s,.8),full?BLUE:INK)}
-    if(plummet(p)&&p.y>L.base(p.x)+T.LOW)text(p.walls>0?(touch?'Clutch! Tap top right':'Clutch! Right click'):'No platforms!',W/2,H*.15,clamp(W/20,24,56),p.walls>0?BLUE:RED);
+    for(let i=0;i<T.CARRY;i++){const x=W/2+(i-(T.CARRY-1)/2)*60,y=by-96,on=i<(G.duo?G.duo.plats:p.walls);box(x-24,y-6,48,12,{c:on?BLUE:FAR,w:.9,wob:.4});if(on)scrib(x-18,y-2,36,5,{c:BLUE,w:.6})}
+    /* lives, and under them the dives into perfect jumps so far towards the next one */
+    {const n=T.MOST,w=Math.min(182,W/2-116),x=W/2-106-w,y=by-100,u=w/n,r=Math.min(11,u*.42);
+      for(let i=0;i<n;i++){const a=x+u*(i+.5),on=i<p.lives,last=p.lives===1&&i===0;seed(730+i*3);heart(a,y,last&&!calm?r*(1.15+.15*Math.sin(t*9)):r,on?(last?RED:BLUE):FAR,on)}
+      for(let i=0;i<T.ROW;i++){const a=x+w/2+(i-(T.ROW-1)/2)*20,on=i<p.row;seed(760+i*3);arrow(a,y+27,9,0,1,on?BLUE:FAR,on?1.3:.8)}}
+    if(G.duo){
+      /* ammo, the runner's clutch, who is doing what, and the countdown to the switch */
+      const u=G.duo,aw=Math.min(190,W*.44),ax=W/2-aw/2,ay=by-158,ty=W>880?34:128,n=Math.ceil(u.left),soon=n<=5;
+      box(ax,ay,aw,17,{c:u.ammo<12?RED:INK,w:.9});const q=(aw-10)*u.ammo/T.AMMO;if(q>5)scrib(ax+5,ay+4,q,9,{c:u.ammo<12?RED:BLUE});text('Ammo',ax-10,ay+9,17,INK,'right');
+      text(W<600?(p.walls>0?'Clutch':'None'):p.walls>0?'Clutch ready':'No clutch',ax+aw+10,ay+9,17,p.walls>0?BLUE:INK,'left');
+      if(!(u.pause>0))text(u.left>0?'Switch in '+n:'Switch on landing',W/2,ty,(soon?30+(calm?0:3*Math.sin(t*10)):24)*Math.max(s,.8),soon?RED:INK);
+      if(!(u.pause>0))text(DUO[u.who]+' runs, '+DUO[u.who^1]+' shoots',W/2,ty+32,18*Math.max(s,.85),INK);
+    }
+    if(plummet(p)&&p.y>L.base(p.x)+T.LOW)text(G.duo?(p.walls>0||G.duo.plats>0?'Clutch!':'No platforms!'):p.walls>0?(touch?'Clutch! Tap top right':'Clutch! Right click'):'No platforms!',W/2,H*.15,clamp(W/20,24,56),p.walls>0?BLUE:RED);
     if(p.pit>0)text('You fell!',W/2,H*.4,60*s,RED);
-  }else if(p.st==='run'){}else if(p.st==='eaten')text(team.some(o=>o.st==='run')?'Cody ate you! A teammate can grab a pepper to free you':'Cody ate you!',W/2,H-60,clamp(W/36,15,28),RED);
+  }else if(p.st==='run'){}else if(p.st==='eaten')text(team.some(o=>o.st==='run')?(p.out?'Out of lives!':'Cody ate you!')+' A teammate can grab a pepper to free you':p.out?'Out of lives!':'Cody ate you!',W/2,H-60,clamp(W/36,15,28),RED);
   else text('Safe!',W/2,H-60,34*s,BLUE);
   const since=G.t-L.flipT,fresh=G.t-L.lvT;
+  if(G.duo?.pause>0){const u=G.duo,e=T.PAUSE-u.pause;
+    text(e<1.1?'Switch!':String(clamp(Math.ceil(u.pause/.5),1,3)),W/2,H*.3,clamp(W/8,60,130),BLUE);text(e<.9?'Get ready':DUO[u.who]+' runs now, '+DUO[u.who^1]+' shoots',W/2,H*.3+84*s,clamp(W/34,18,30),INK);return}
   if(G.t<0)text(G.t<-1.6?'3':G.t<-.8?'2':'1',W/2,H*.32,110*s,INK);else if(G.t<.9)text('Run!',W/2,H*.32,110*s,INK);
   else if(L.lv>1&&fresh<2.4){g.globalAlpha=clamp((2.4-fresh)*2,0,1);text('Level '+L.lv,W/2,H*.24,clamp(W/9.5,42,108),INK);text('He is faster now',W/2,H*.24+66*s,clamp(W/34,17,30),RED);g.globalAlpha=1}
   else if(c.k==='crouch'){
@@ -1165,7 +1293,7 @@ function hud(t,team){
     if(left<4)text(hi?'High enough!':p.walls>0&&left<.85&&left>.3?(touch?'Platform now!':'Right click now!'):'Shockwave in '+left.toFixed(1),W/2,H*.22,clamp(W/20,22,54),hi?BLUE:RED);
   }
   else if(c.k&&c.k!=='leap'&&p.st==='run'&&((p.x-c.x)*D<1600||c.k==='flop'||c.k==='burp')&&c.el<1.6)text({inhale:'Inhale: stay grounded!',stomp:'Stomp: jump!',flop:'Belly flop: get a platform ready!',burp:'Burp: the path is changing!'}[c.k]||'',W/2,H*.22,clamp(W/20,22,54),RED);
-  if(touch&&G.t<3){text('Dive',W*.2,H*.72,26,INK);text('Jump',W*.8,H*.72,26,INK);text('Sword',W*.2,H*.24,26,INK);text('Dash',W*.5,H*.24,26,INK);text('Platform',W*.8,H*.24,26,INK)}
+  if(touch&&G.t<3){text('Dive',W*.2,H*.72,26,INK);text('Jump',W*.8,H*.72,26,INK);text('Sword',W*.2,H*.24,26,INK);text('Platform',W*.8,H*.24,26,INK)}
 }
 /* the game's name on the menu, lettered with the same pen */
 function drawTitle(){const c=$('title'),k=2;c.width=920;c.height=460;const was=g,b=boil;g=c.getContext('2d');g.scale(k,k);world=true;boil=1;text('Cody is',10,56,98,INK,'left',false);text('hungry',10,168,98,INK,'left',false);g=was;world=false;boil=b}
@@ -1189,7 +1317,7 @@ function frame(now){
 }
 setInterval(()=>{const now=performance.now();if(net&&document.hidden){readPeers(now);sendNet(now)}},500);
 addEventListener('pagehide',()=>net?.leave());
-if(location.hostname==='localhost')window.FC={dash,mouse,swordAngle,SFX,sfx,rig,PLANS,touchShots,shotAt,applyEvent,placeWall,slash,under,hopWindow,bonk,cam,G,T,STAGES,build,stepP,stepC,creatureVsMe,bot,step,startRun,newP,newC,others:()=>others,isHost,render,moveOthers,readPeers,sendNet};
+if(location.hostname==='localhost')window.FC={newDuo,gunner,runner,waveIn,buildAt,toss,loseLife,mouse,swordAngle,SFX,sfx,rig,PLANS,touchShots,shotAt,applyEvent,placeWall,slash,under,hopWindow,bonk,cam,G,T,STAGES,build,stepP,stepC,creatureVsMe,bot,step,startRun,newP,newC,others:()=>others,isHost,render,moveOthers,readPeers,sendNet};
 attract();drawStages();drawTitle();show('menu');requestAnimationFrame(frame);
 }
 </script>
