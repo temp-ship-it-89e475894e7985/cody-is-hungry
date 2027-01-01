@@ -30,10 +30,10 @@ button.main{font-size:30px;padding:4px 18px}
 #why{font-size:26px;margin:4px 0 20px!important}#soon{font-size:22px;color:#767676;padding:8px 0}
 .pick{display:grid;justify-items:start}.pick+.pick{margin-top:6px}
 .pick button{position:relative;border:0;background:none;padding:2px 0;text-align:left;font-size:46px;min-height:58px;filter:none}.pick.less button{font-size:28px;min-height:44px}
-.pick small{font:400 19px 'Patrick Hand',sans-serif;color:#666;margin-left:14px}#hard,#hard:hover,#botH,#botH:hover{color:#e3262b}#botH{margin-left:14px}#botH:before{display:none}
+.pick small{font:400 19px 'Patrick Hand',sans-serif;color:#666;margin-left:14px}#hard,#hard:hover,#botH,#botH:hover{color:#e3262b}#botH{margin-left:14px}#botH:before,#coW:before{display:none}#coW{margin-left:14px}
 .pick button:before{content:'>';position:absolute;right:100%;margin-right:7px;color:var(--blue);opacity:0}.pick button:hover:before,.pick button:focus-visible:before,#solo:before{opacity:1}.pick:hover #solo:not(:hover):before,.pick:hover~.pick #solo:before,#menu:has(.less button:hover) #solo:before{opacity:0}
 @media(max-width:700px){#menu{background:#ffffffe6}}
-@media(max-height:560px){#menu{padding:6px 20px}#menu #title{width:210px}#why{font-size:20px;margin:0 0 4px!important}.pick button{font-size:34px;min-height:44px}.pick.less{grid-auto-flow:column;gap:0 22px}.pick.less button{font-size:23px;white-space:nowrap}#bots{grid-area:2/1/3/-1}.pick.less #bots button{margin-right:0}#soon{font-size:18px;padding:2px 0}#menu #quote{margin-top:14px}#menu #quote img{width:210px}}
+@media(max-height:560px){#menu{padding:6px 20px}#menu #title{width:210px}#why{font-size:20px;margin:0 0 4px!important}.pick button{font-size:34px;min-height:44px}.pick.less{grid-auto-flow:column;gap:0 22px}.pick.less button{font-size:23px;white-space:nowrap}#bots{grid-area:2/1/3/-1}#coops{grid-area:3/1/4/-1}.pick.less #bots button{margin-right:0}#soon{font-size:18px;padding:2px 0}#menu #quote{margin-top:14px}#menu #quote img{width:210px}}
 #title{display:block;width:min(400px,100%);aspect-ratio:2}
 .panel p{margin:0}
 .panel h2{font-size:40px}
@@ -71,7 +71,7 @@ li span:last-child{margin-left:auto}
   <h1><canvas id="title" role="img" aria-label="Cody Is Hungry"></canvas></h1>
   <p class="big" id="why">why huge?</p>
   <div class="pick"><button id="solo">Play<small id="bestN"></small></button><button id="hard">Hard mode<small id="bestH"></small></button></div>
-  <div class="pick less"><button id="top10">Top 10</button><button id="how">How to move</button><button id="friends">With friends</button><div id="bots"><button id="botN">Watch a bot</button><button id="botH">or a hard one</button></div></div>
+  <div class="pick less"><button id="top10">Top 10</button><button id="how">How to move</button><button id="friends">With friends</button><div id="bots"><button id="botN">Watch a bot</button><button id="botH">or a hard one</button></div><div id="coops"><button id="coP">New co-op, with a bot</button><button id="coW">or watch two</button></div></div>
   <p class="big" id="soon" hidden>Co-op: soon</p>
   <figure id="quote"><img alt="Message from Cody: This is insanity" src="data:image/png;base64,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"></figure>
 </div></div>
@@ -1061,7 +1061,7 @@ function finish(){
   if(G.duo)rec=false;if(rec)store.set('best4',best);
   $('ovT').textContent=m.out?'Out of lives':'Cody ate you';
   if(G.duo)$('ovT').textContent=human()?'Cody ate you both':'Cody ate the bots';
-  $('ovS').textContent=(G.duo?(human()?'You two':'They')+' built '+G.duo.built+' platforms, fell '+G.duo.falls+' times and shot his face '+G.duo.hits+' times. '+(human()?'You':'They'):'You')+' reached level '+L.lv+' and lasted '+secs+' seconds. Top speed '+Math.round(m.top*.09)+' km/h.'+(rec?' New best!':'');
+  $('ovS').textContent=(G.duo?(human()?'You two':'They')+' built '+G.duo.built+' platforms, fell '+G.duo.falls+' times and shot his face '+G.duo.hits+' times. '+(human()?'You':'They'):'You')+' reached level '+L.lv+' and lasted '+secs+' seconds. Top speed '+Math.round(m.top*MPH)+' mph.'+(rec?' New best!':'');
   list($('ovL'),team.length?[{n:me8()+' (you)',c:myCol(),s:m.st},...team.map(o=>({n:o.n,c:colOf(o),s:o.st}))].map(q=>({...q,s:q.s==='eaten'?'Eaten':'Alive'})):[]);
   const h=isHost();$('again').disabled=!h;$('again').textContent=G.duo&&!human()?'Watch again':h?'Run again':'Waiting for host';$('toMenu').textContent=net?(h?'Back to room':'Leave room'):'Menu';
   drawStages();show('over');$('again').focus();
@@ -1090,7 +1090,7 @@ async function enter(code,mine){
   }catch(e){net=null;$('netMsg').textContent=e?.code?'Could not connect to that room. Try again in a moment.':e.message}
   busy=false;$('host').disabled=$('join').disabled=false;
 }
-$('solo').onclick=()=>{wake();labStart(false,false)};$('hard').onclick=()=>{wake();labStart(true,false)};$('botN').onclick=()=>{wake();labStart(false,true)};$('botH').onclick=()=>{wake();labStart(true,true)};
+$('solo').onclick=()=>{wake();labStart(false,false)};$('hard').onclick=()=>{wake();labStart(true,false)};$('coP').onclick=()=>{wake();coStart(false)};$('coW').onclick=()=>{wake();coStart(true)};$('botN').onclick=()=>{wake();labStart(false,true)};$('botH').onclick=()=>{wake();labStart(true,true)};
 $('host').onclick=()=>{wake();let c='';for(let i=0;i<4;i++)c+='ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.random()*24|0];enter(c,true)};
 $('join').onclick=()=>{wake();const c=$('code').value.trim().toUpperCase();/^[A-Z0-9]{4}$/.test(c)?enter(c):$('netMsg').textContent='Type the 4 letter code your friend sees.'};
 $('start').onclick=$('again').onclick=()=>{if(isHost())startRun({id:Date.now(),seed:Math.random()*1e9|0,stage:G.stage,duo:!!G.duo,you:human()})};
@@ -1102,7 +1102,7 @@ $('friends').onclick=()=>show('pals');$('palsOk').onclick=()=>show('menu');$('ho
 const volName=()=>{$('mute').textContent=['Sound off','Sound on','Sound low'][vol?3-vol:0]};
 $('mute').onclick=()=>{vol=vol?vol-1:2;store.set('vol',vol);if(master)master.gain.setTargetAtTime(LOUD[vol]*.45,ac.currentTime,.02);sfx('perfect',4);volName();$('mute').blur()};volName();
 $('name').value=store.get('name','');$('name').oninput=()=>store.set('name',$('name').value);
-if(SOLO){$('friends').hidden=$('bots').hidden=true;$('coop').style.display='none';$('watch').hidden=$('bot').hidden=$('oldKeys').hidden=true;$('soon').hidden=false}
+if(SOLO){$('friends').hidden=$('bots').hidden=$('coops').hidden=true;$('coop').style.display='none';$('watch').hidden=$('bot').hidden=$('oldKeys').hidden=true;$('soon').hidden=false}
 else{const m=/^#join-([a-z0-9]{4})$/.exec(location.hash);if(m){show('pals');$('code').value=m[1].toUpperCase();$('netMsg').textContent='Press Join room to play with your friend.'}}
 
 /* ---------- the leaderboard ----------
@@ -1454,7 +1454,7 @@ function hud(t,team){
     const v=p.vx*D,bw=Math.min(420,W*.6),bx=W/2-bw/2,by=H-32,k=v=>clamp(v/T.MAX,0,1)*bw,win=v>c.v,fill=Math.max(8,k(v)-8);
     box(bx,by-10,bw,20);scrib(D>0?bx+5:bx+bw-5-fill,by-5,fill,10,{c:win?INK:RED});
     const m=D>0?bx+k(c.v):bx+bw-k(c.v);pen([[m,by-16],[m,by+13]],{w:1.2,wob:.2});miniCody(m,by-27,12);
-    text(Math.round(Math.max(0,v)*.09)+' km/h',W/2,by-60,36*s,win?INK:RED);
+    text(Math.round(Math.max(0,v)*MPH)+' mph',W/2,by-60,36*s,win?INK:RED);
     const away=D>0?cam.x-W/cam.s/2>c.x-40:cam.x+W/cam.s/2<c.x+40;
     if(away&&c.k!=='leap')text('Cody is '+Math.round((p.x-c.x)*D/40)+' m behind',D>0?18:W-18,30+64*s,20*s,INK,D>0?'left':'right');
     else if(p.pull>.25)text('He is pulling you in!',D>0?18:W-18,30+64*s,20*s,RED,D>0?'left':'right');
@@ -1523,9 +1523,12 @@ const LT={BASE:1100,MAX:1720,ZIP:.085,REACH:300,NEAR:45,AHEAD:110, /* zip time, 
   KICK:210,PERFECT:30,SLIP:.92, /* first step on a blue, a perfect, and what going through the safe way leaves you with */
   PUSH:650,HOLD:520,MISS:110,KEEP:.13, /* blue, plain, speed lost zipping at nothing, how long a press waits */
   BLOCK:58,THICK:26,VIEW:1920};
+/* game speed to freedom units */
+const MPH=.0559;
 let lab=null;
 const labP=()=>({x:60,y:0,vx:LT.BASE,vy:0,on:true,z:null,q:null,zips:1,buf:null,coy:0,t:0,inv:0,boost:0,landT:9,fall:0,ph:0,falls:0,top:0,hits:0,misses:0,ghosts:0,combo:0,far:60,score:0,safe:0,gb:null,nb:null,nt:0,hang:0,late:0,sk:[],nh:null,nht:0,see:0,fl:0});
 function labStart(hard=!!(lab&&lab.hard),bot=!!(lab&&lab.bot)){
+  if(!arguments.length&&lab&&lab.co){coStart(lab.co.watch);return}
   boardHide();net?.leave();net=null;labNew(false,hard);
   lab.bot=bot;lab.touch=thumbs;G.mode='menu';G.duo=null;keys.clear();show(null);$('top').hidden=false;document.activeElement?.blur?.();
 }
@@ -1551,7 +1554,7 @@ function labDemo(){
 /* an upright phone zooms out, so there is still something ahead to read */
 /* phones: sideways fits every row, upright looks further ahead */
 const short=()=>H<500&&W>H,tall=()=>W<600&&H>W;
-const labZoom=()=>(short()?H/1090:tall()?W/1450:Math.max(W/LT.VIEW,Math.min(H/1250,W/1250)))*(1-.36*Math.abs(lab?.tilt||0));
+const labZoom=()=>(short()?H/1090:tall()?W/1450:Math.max(W/LT.VIEW,Math.min(H/1250,W/1250)))*(1-.36*Math.abs(lab?.tilt||0))*(lab?.co?CO.ZOOM:1);
 function labPlat(x,y,w,kind){const q={x,y,w,kind,id:lab.id++,gone:0};lab.plats.push(q);return q}
 /* ---------- the field: short staggered platforms at about six heights, most of them with something nasty at the far end ----------
    Every platform secretly belongs to one of three groups, mixed so its neighbours are mostly from the other two. */
@@ -1595,7 +1598,7 @@ const labAdd=b=>{b.id=lab.id++;lab.blocks.push(b)};
 const ballY=(b,t)=>lerp(b.y0,b.y1,.5-.5*Math.cos(t*TAU/1.7+b.at));
 function labCells(){lab.cell=new Map();for(const b of[...lab.plats,...lab.blocks])for(let i=Math.floor((b.x-130)/400);i<=Math.floor((b.x+b.w+130)/400);i++){if(!lab.cell.has(i))lab.cell.set(i,[]);lab.cell.get(i).push(b)}}
 const labNear=x=>lab.cell.get(Math.floor(x/400))||[];
-const labPop=(s,c=INK)=>{lab.pops.push({s,c,t:0});if(lab.pops.length>2)lab.pops.shift()};
+const labPop=(s,c=INK)=>{lab.pops.push({s,c,t:0,m:lab.who});if(lab.pops.length>2)lab.pops.shift()};
 /* a slurped platform is gone from a set moment on, so looking ahead knows about it too */
 const labGone=(q,m)=>q.off>0&&m.t>=q.off;
 
@@ -1659,7 +1662,7 @@ function labDoom(side){
 const TR={LICK:10,BURP:25,FLOP:40,SNACK:14,BACK:950,TONGUE:2600,CHUNK:1300};
 const hazX=(h,t)=>h.x0+h.v*(t-h.t0),hazY=(h,x)=>h.off+fieldY(x);
 /* the first thing that will hit you if you stay on this row, and how soon */
-function labHaz(m,far=.9){
+function labHaz(m,far=.9){if(m.co&&m.co!=='back')return null;
   let best=null,bs=far;
   for(const h of lab.haz){
     if(m.t>=h.t1||m.sk.includes(h.id)||Math.abs(m.y-34-hazY(h,h.v?m.x:h.x0-h.len/2))>h.hh+22)continue;
@@ -1853,7 +1856,7 @@ function labLandOn(m,q,fall,live){
 /* zipping at nothing trips you up, or wastes your one save in the air */
 function labMiss(m,live){if(m.on)m.vx=Math.max(LT.BASE*.8,m.vx-LT.MISS);else if(m.zips>0)m.zips=0;else return;m.misses++;if(live){sfx('empty');labPop('Nope',RED)}}
 function stepM(m,i,dt){
-  const live=m===lab.m;m.t+=dt;m.landT+=dt;m.inv-=dt;m.coy-=dt;m.boost-=dt;if(m.wait>0){m.wait-=dt;return}if(live&&lab.turn){labTurnStep(m,i,dt);return}
+  const live=m===lab.m||!!lab.co&&m===lab.co.F;m.t+=dt;m.landT+=dt;m.inv-=dt;m.coy-=dt;m.boost-=dt;if(m.wait>0){m.wait-=dt;return}if(live&&lab.turn){labTurnStep(m,i,dt);return}
   m.hang-=dt;m.late-=dt;m.see-=dt;if(i.leap){if(m.z)m.late=.1;else labGhost(m,live)}else if(m.late>0&&!m.z){m.late=0;labGhost(m,live)}
   const k=i.up?'up':i.down?'down':'';if(k){if(m.buf&&!m.z)labMiss(m,live);m.buf={k,t:LT.KEEP}}
   /* a press waits a moment, so chained taps always count */
@@ -1882,10 +1885,10 @@ function stepM(m,i,dt){
     if(hit)labLandOn(m,hit,m.vy,live);else m.y=b;
   }
   /* touching it is not a hit yet: a Space that comes a moment late still counts. */
-  const ouch=(what,b)=>{const was=m.vx;m.nb=null;m.vx=lab.hard?Math.max(LT.BASE*.45,m.vx*HARD.SLOW):Math.max(LT.BASE*.6,m.vx*.55);m.inv=.7;m.hits++;if(live)labHit(m,what,b,was-m.vx)};
+  const ouch=(what,b)=>{if(m.co==='front'){m.nb=null;coRam(m,b);return}const was=m.vx;m.nb=null;m.vx=lab.hard?Math.max(LT.BASE*.45,m.vx*HARD.SLOW):Math.max(LT.BASE*.6,m.vx*.55);m.inv=.7;m.hits++;if(live)labHit(m,what,b,was-m.vx)};
   if(m.gb&&(m.x>m.gb.x+m.gb.w+8||labGone(m.gb.q,m))){m.gb=null;m.safe++;m.vx=Math.max(LT.BASE*.9,m.vx*LT.SLIP);m.hang=LT.HANG;m.zips=1;if(live)labPop('Phew')}
   if(m.nb){if((m.nt-=dt)<=0)ouch(m.nb.block,m.nb)}
-  else if(m.inv<=0&&!m.z)for(const b of labNear(m.x))if(b.block&&b!==m.gb&&!labGone(b.q,m)&&m.x>b.x-12&&m.x<b.x+b.w+8){if(b.block==='ball'?Math.abs(m.y-34-ballY(b,m.t))>50:m.y<=b.y+8||m.y-62>=b.y+b.h)continue;m.nb=b;m.nt=LT.LATE;break}
+  else if(m.inv<=0&&!m.z)for(const b of labNear(m.x))if(b.block&&b!==m.gb&&!(b.safe&&m.co==='back')&&!labGone(b.q,m)&&m.x>b.x-12&&m.x<b.x+b.w+8){if(b.block==='ball'?Math.abs(m.y-34-ballY(b,m.t))>50:m.y<=b.y+8||m.y-62>=b.y+b.h)continue;m.nb=b;m.nt=LT.LATE;break}
   /* the same bit of grace, and zipping away in time still saves you */
   if(m.nh){if(m.z||m.gb)m.nh=null;else if((m.nht-=dt)<=0){m.sk=m.sk.concat(m.nh.id);const k=m.nh.kind;m.nh=null;ouch(k)}}
   else if(lab.haz.length&&m.inv<=0&&!m.z&&!m.gb){const o=labHaz(m,.001);if(o){m.nh=o.h;m.nht=LT.LATE}}
@@ -1904,12 +1907,12 @@ function stepM(m,i,dt){
 const HITS={spike:'Spiked!',wall:'Bonk!',ball:'Balled!',lick:'Licked!',chunk:'Splat!',flop:'Squished!'};
 function labHit(m,k,b,lost){
   const wet=!b,bits=[];for(let i=0;i<12;i++)bits.push({x:0,y:(Math.random()-.5)*50,vx:m.vx+(Math.random()-.25)*900,vy:-250-Math.random()*650,a:Math.random()*TAU,w:(Math.random()-.5)*22,r:wet?6+Math.random()*9:14+Math.random()*16});
-  if(b)b.hit=true;lab.hit={t:0,s:HITS[k]||'Ouch!',lost:Math.max(0,Math.round(lost*.09)),x:m.x+20,y:m.y-34,wet,bits};lab.stop=calm?0:.075;shake=16;sfx('hurt');
+  if(b)b.hit=true;lab.hit={t:0,s:HITS[k]||'Ouch!',lost:Math.max(0,Math.round(lost*MPH)),x:m.x+20,y:m.y-34,wet,bits};lab.stop=calm?0:.075;shake=16;sfx('hurt');
 }
 function labPress(k){if(lab){lab.press[k]=true}}
 function labDown(e){
   const c=e.code;if(c.startsWith('Arrow')||c==='Space')e.preventDefault();if(e.repeat)return;
-  if(c==='Escape'){toMenu();return}if(c==='KeyR'){labStart();return}if(c==='KeyM'){$('mute').click();return}if(lab.bot){const k={Digit1:'lick',Digit2:'hurl',Digit3:'flop',Digit4:'slurp',Digit5:'turn',Digit6:lab.hard&&'flip',Digit7:lab.hard&&'tilt'}[c];if(k)lab.want=k;if(k||!lab.over)return}
+  if(c==='Escape'){toMenu();return}if(c==='KeyR'){labStart();return}if(c==='KeyM'){$('mute').click();return}if(lab.co&&lab.co.watch){const k={Digit1:'lick',Digit2:'fake',Digit3:'trail',Digit4:'wall'}[c];if(k){lab.co.want=k;lab.c.next=Math.min(lab.c.next,.6)}if(k||!lab.over)return}if(lab.bot){const k={Digit1:'lick',Digit2:'hurl',Digit3:'flop',Digit4:'slurp',Digit5:'turn',Digit6:lab.hard&&'flip',Digit7:lab.hard&&'tilt'}[c];if(k)lab.want=k;if(k||!lab.over)return}
   lab.touch=thumbs=false;if(lab.over){if(lab.over.t>.7)labStart();return}if(c==='KeyW'||c==='ArrowUp')labPress('up');if(c==='KeyS'||c==='ArrowDown')labPress('down');if(c==='Space')labPress('leap');
 }
 /* thumbs: the left one swipes up or down from wherever it lands, the right one taps to go through. One swipe is one zip,
@@ -1925,6 +1928,7 @@ function labSwipe(e){
   f.used=true;labPress(dy<0?'up':'down');lab.tap={x:f.x,y:f.y,d:Math.sign(dy),t:0};
 }
 function labFrame(now,dt){
+  if(lab.co){coFrame(now,dt);return}
   const m=lab.m;if(lab.over){lab.over.t+=dt;if(lab.bot){if(lab.over.t>2.5){labStart();return}}else if(lab.over.t>.7&&!lab.over.shown){lab.over.shown=true;boardShow()}labDraw(now,dt,m.x,m.y);return}
   if(lab.stop>0)lab.stop-=dt;else lab.acc=Math.min(.12,lab.acc+dt);
   while(lab.acc>=T.STEP&&!lab.over){lab.ox=m.x;lab.oy=m.y;if(lab.demo||lab.bot)lab.press=labDemo();else if(lab.up<0){const p=lab.press;lab.press={leap:p.leap,up:p.down,down:p.up}}stepM(m,lab.press,T.STEP);labTick(T.STEP);lab.press={};lab.acc-=T.STEP;lab.t+=T.STEP}
@@ -2084,13 +2088,13 @@ function labDraw(now,dt,x,y){
     if(z){seed(611);for(const o of[-15,0,15])pen([[z.x0+o,z.y0-34],[x+o,y-34]],{w:1.4,wob:.5});g.save();g.translate(x,y-36);g.scale(.72,1.4);g.translate(-x,-(y-36));drawRunner(v,0,'',t);g.restore()}
     else{if(m.gb||m.see>0)g.globalAlpha=.35+(calm?0:.12*Math.sin(t*30));drawRunner(v,0,'',t);g.globalAlpha=1}}
   if(lab.over)labCody(t,dt,x,y,vw,vh);
-  if(hit&&!lab.over){const a=hit.t,z=1/Math.max(s0,.5),B=(calm?1:1+.5*Math.max(0,1-a*9))*z,up=cam.y-H*.6/s0+150*z,F=lab.up<0?-1:1,Y=F<0?Math.min(cam.y+H*.4/s0-150*z,Math.max(y,hit.y+34)+150+a*30):Math.max(up,Math.min(y,hit.y+34)-215-a*30);g.globalAlpha=clamp((.9-a)*5,0,1);text(hit.s,x+70*z,Y,42*B,RED);text('-'+hit.lost+' km/h',x+70*z,Y+F*38*z,25*z,RED);g.globalAlpha=1}
+  if(hit&&!lab.over){const a=hit.t,z=1/Math.max(s0,.5),B=(calm?1:1+.5*Math.max(0,1-a*9))*z,up=cam.y-H*.6/s0+150*z,F=lab.up<0?-1:1,Y=F<0?Math.min(cam.y+H*.4/s0-150*z,Math.max(y,hit.y+34)+150+a*30):Math.max(up,Math.min(y,hit.y+34)-215-a*30);g.globalAlpha=clamp((.9-a)*5,0,1);text(hit.s,x+70*z,Y,42*B,RED);text('-'+hit.lost+' mph',x+70*z,Y+F*38*z,25*z,RED);g.globalAlpha=1}
   lab.pops.forEach((q,i)=>{q.t+=dt;g.globalAlpha=clamp(3-q.t*3.4,0,1);text(q.s,x,y-120-q.t*50-(lab.pops.length-1-i)*34,24/Math.max(s0,.5),q.c)});g.globalAlpha=1;lab.pops=lab.pops.filter(q=>q.t<.85);
   g.restore();LW=lw*.72;world=false;mirror=over180=false;if(lab.demo)return;
   if(hit&&hit.t<.35){g.globalAlpha=1-hit.t/.35;const e=Math.min(W,H)*.045,Z=(n,f)=>{const a=[];for(let i=0;i<=n;i++)a.push(f(i/n,i%2?e:2));pen(a,{c:RED,w:2.4,wob:.6})},nx=Math.round(W/34),ny=Math.round(H/34);seed(880);Z(nx,(u,v)=>[u*W,v]);Z(nx,(u,v)=>[u*W,H-v]);Z(ny,(u,v)=>[v,u*H]);Z(ny,(u,v)=>[W-v,u*H]);g.globalAlpha=1}
   const KC=hit?RED:INK,s=clamp(W/900,.62,1),bw=Math.min(420,W*.6),bx=W/2-bw/2,by=H-32,zz=clamp(m.vx/LT.MAX,0,1)*(bw-10);seed(5);
   const low=short();if(!low)box(bx,by-10,bw,20);if(!low&&zz>6)scrib(bx+5,by-5,zz,10,{c:m.vx>LT.BASE+20?BLUE:INK});
-  if(low)text(Math.round(m.vx*.09)+' km/h',18,80,24,KC,'left');else text(Math.round(m.vx*.09)+' km/h',W/2,by-46,36*s*(hit?1.25:1),KC);text(String(Math.round(m.score)),18,40,46*s,m.combo?BLUE:INK,'left');if(!low){text((lab.hard?'Hard best ':'Best ')+store.get(modeKey('best5'),0),18,40+42*s,22*s,INK,'left');text('Top '+Math.round(m.top*.09),18,40+70*s,22*s,INK,'left');text('Slurps '+lab.c.n,18,40+98*s,22*s,INK,'left')}if(lab.c.mad)text('Angry '+lab.c.mad,18,low?108:40+154*s,22*s,RED,'left');if(!low)text((lab.hard?'Uh oh at ':'Turn at ')+lab.turnAt,18,40+126*s,22*s,INK,'left');
+  if(low)text(Math.round(m.vx*MPH)+' mph',18,80,24,KC,'left');else text(Math.round(m.vx*MPH)+' mph',W/2,by-46,36*s*(hit?1.25:1),KC);text(String(Math.round(m.score)),18,40,46*s,m.combo?BLUE:INK,'left');if(!low){text((lab.hard?'Hard best ':'Best ')+store.get(modeKey('best5'),0),18,40+42*s,22*s,INK,'left');text('Top '+Math.round(m.top*MPH),18,40+70*s,22*s,INK,'left');text('Slurps '+lab.c.n,18,40+98*s,22*s,INK,'left')}if(lab.c.mad)text('Angry '+lab.c.mad,18,low?108:40+154*s,22*s,RED,'left');if(!low)text((lab.hard?'Uh oh at ':'Turn at ')+lab.turnAt,18,40+126*s,22*s,INK,'left');
   /* the multiplier: bigger as it grows, and it breaks when you get hit */
   {const slim=W-bx-bw<150,mx=slim||low?W-62:bx+bw+Math.min(64,(W-bx-bw)/2),my=low?96:slim?by-150:by-24;lab.grow=Math.max(0,(lab.grow||0)-dt*3);
     if(m.combo)text('x'+multOf(m),mx,my,(38+9*Math.min(m.combo,4)+(calm?0:16*lab.grow))*Math.max(s,.62),BLUE);
@@ -2111,6 +2115,202 @@ function labDraw(now,dt,x,y){
     text('Chase the blue. Red bad',W/2,up?132:84,18,INK);if(up)text('Turn your phone. It helps',W/2,160,18,INK);g.globalAlpha=1}
   else if(lab.t<9&&!lab.touch&&!lab.bot){const ty=W>880?34:132;text('W up. S down. Space through red',W/2,ty,23*Math.max(s,.7),BLUE);text('Chase the blue. Red bad',W/2,ty+32,20*Math.max(s,.75),INK)}
 }
+/* ---------- co-op: blocker and carrier ----------
+   Two runners on the solo field. The blocker (co.F, in front) sees red but none of Cody's tells. The carrier (co.B, behind, with the cookie)
+   sees the tells but no red, and follows the trail. Ramming a red on purpose swaps the two players: the bodies stay, co.front says who is in which.
+   Cody only ever goes for the carrier, and half of what he does is a lie. */
+const CO={SEP:850,ZOOM:.77,SWAP:.45,LATE:.7,DRAIN:.006,HIT:.15,LICK:.28,FELL:.18,GOOD:.1,BEST:.2,SOON:.05,PSYCH:.1,GOTCHA:.25};
+const coHuman=()=>lab.co.watch?'':lab.co.front===0?'front':'back';
+function coStart(watch){
+  labStart(false,false);const B=lab.m,F=labP();
+  const co=lab.co={watch,F,B,front:0,see:1,evs:[],pts:[],a:null,n:0,last:'',combo:0,shout:null,sw:null,bot:{f:0,b:0,say:0},ghost:null,hits:0,bf:0,ff:0,swaps:0,log:{}};
+  lab.c.gap=.75;lab.c.next=5;coFloor(-700,2400,0);F.co='front';B.co='back';coPlace(910);
+  cam.s=labZoom();cam.x=B.x+W/cam.s*.35;
+}
+/* a long safe platform, and both of you on it */
+function coFloor(x0,x1,y){
+  const q=labPlat(x0,y,x1-x0,'plain'),out=new Set(lab.plats.filter(p=>p!==q&&p.x<x1+50&&p.x+p.w>x0-50&&Math.abs(p.y-y)<118));
+  lab.plats=lab.plats.filter(p=>!out.has(p));lab.blocks=lab.blocks.filter(b=>!out.has(b.q)&&!(b.block==='ball'&&b.x>x0&&b.x<x1&&Math.abs(b.y1+34-y)<80));labCells();lab.co.floor=q;return q;
+}
+function coPlace(x){
+  const{F,B,floor:q}=lab.co;for(const[m,at]of[[F,x],[B,x-CO.SEP]])Object.assign(m,{x:at,y:q.y,q,on:true,vy:0,z:null,buf:null,nb:null,nh:null,gb:null,zips:1,inv:1});
+  lab.co.evs=[];lab.co.pts=[{x:x-CO.SEP,y:q.y},{x,y:q.y}];lab.co.ghost=null;
+}
+const coDrop=b=>{lab.blocks=lab.blocks.filter(o=>o!==b);labCells()};
+/* the reds the blocker could still get to */
+const coWalls=(a,z)=>{const F=lab.co.F;return lab.blocks.filter(b=>!b.safe&&!b.cody&&b.block!=='ball'&&b.x>F.x+F.vx*a&&b.x<F.x+F.vx*z)};
+const coRest=(n=2+lab.R()*1.4)=>{const c=lab.c;lab.co.a=null;c.k='idle';c.t=0;c.next=Math.max(1.1,n-lab.co.n*.04)};
+/* the blocker ran into something, on purpose or not */
+function coRam(m,b){
+  const co=lab.co,c=lab.c,a=co.a;coDrop(b);puff(b.x+b.w/2,b.y+30,14,RED,420);shake=16;lab.who=m;m.inv=.9;
+  if(b.cody){c.gap-=CO.GOTCHA;co.combo=0;co.shout=null;labPop('Gotcha!',RED);sfx('burp');c.at=-.5;coRest();co.log.gotcha=(co.log.gotcha||0)+1;return}
+  co.front=1-co.front;co.sw={t:0};co.swaps++;co.B.inv=Math.max(co.B.inv,1);co.shout=null;sfx('stompdown');
+  const say=(s,k)=>{lab.who=co.B;labPop(s,k);co.log[s]=(co.log[s]||0)+1};
+  if(a&&a.k==='lick'){const best=a.t>a.dur-CO.LATE;c.gap=Math.min(1,c.gap+(best?CO.BEST:CO.GOOD));co.combo++;lab.grow=1;for(const r of[co.F,co.B]){r.boost=1.2;r.vx=LT.MAX*1.08}
+    lab.haz=[];c.at=-.9;say(best?'Faceplant!':'Missed you',BLUE);sfx('perfect',Math.min(co.combo,5)*2-1);coRest()}
+  else if(a&&a.k==='fake'){c.gap-=CO.PSYCH;co.combo=0;say('Psych!',RED);coRest()}
+  else{c.gap-=CO.SOON;say('What for?',INK)}
+}
+/* ---------- the two bots ---------- */
+function coFrontBot(m,d,ram){
+  const p={};if(m.z||m.t-d.f<.2)return p;const a=labAhead(m),left=m.on?(m.q.x+m.q.w-m.x)/m.vx:0,own=a&&m.on&&a.b.q===m.q&&a.s<1.7;
+  const red=(q,x)=>lab.blocks.filter(b=>b.q===q&&b.block!=='ball'&&b.x>x+30).sort((i,j)=>i.x-j.x)[0],
+    fine=q=>{if(!q)return false;const x=Math.max(m.x+m.vx*LT.ZIP,q.x+14);return!lab.blocks.some(b=>b.q===q&&b.block!=='ball'&&x>b.x-m.vx*.22&&x<b.x+b.w+8)},
+    o=[['up',labAim(m,-1)],['down',labAim(m,1)]].filter(e=>fine(e[1])),go=e=>{d.was=m.q;d.f=m.t;p[e[0]]=true;return p};
+  if(ram){if(own)return p;const best=o.map(e=>[red(e[1],m.x+m.vx*.1),e]).filter(e=>e[0]&&e[0].x-m.x<m.vx*1.7).sort((i,j)=>i[0].x-j[0].x)[0];if(best&&m.landT>.12)return go(best[1])}
+  if(a&&a.s<.09){d.f=m.t;p.leap=true;return p}if(!o.length)return p;
+  const good=o.find(e=>e[1].kind==='blue'&&e[1]!==d.was),must=!m.on||left<.24||own&&a.s<.45&&a.s>.14&&d.dodge;
+  if(must||good&&m.landT>.4&&m.q.kind!=='blue'){d.dodge=Math.random()<.6;return go(good||o[Math.random()*o.length|0])}
+  return p;
+}
+function coBackBot(m,d,evs){
+  const p={};if(m.z||m.t-d.b<.1)return p;const e=evs.find(e=>!e.done);if(!e||!e.dir)return p;
+  if(m.x>=e.x0&&(m.on||m.zips>0)){let dir=e.dir;if(m.q!==e.q0){const dy=e.q.y-m.y;if(Math.abs(dy)<50)return p;dir=Math.sign(dy)}if(labAim(m,dir)){p[dir<0?'up':'down']=true;d.b=m.t}}
+  /* lost the trail and out of floor */
+  else if(!m.on||m.q.x+m.q.w-m.x<m.vx*.12){const k=labAim(m,-1)?'up':labAim(m,1)?'down':'';if(k&&m.q!==e.q0){p[k]=true;d.b=m.t}}
+  return p;
+}
+/* writes down where a front runner went: zips for the bot, dots for the drawing */
+function coNote(m,pre,evs,pts){
+  if(m.on&&m.q!==pre.q&&m.landT<.02){evs.push({x0:pre.z?pre.z.x0:pre.ex??m.x,x1:m.x,q0:pre.q,q:m.q,dir:pre.z?pre.z.dir:0});
+    if(pre.z)pts.push({x:pre.z.x0,y:pre.z.y0});pts.push({x:m.x,y:m.y});return true}
+  const l=pts[pts.length-1];if(!m.z&&m.x-l.x>70)pts.push({x:m.x,y:m.y});return false;
+}
+function coStep(dt){
+  const co=lab.co,{F,B,bot:d}=co,c=lab.c,who=coHuman(),h=lab.press,f0=F.falls,b0=B.falls,h0=B.hits;lab.press={};
+  /* ---- front ---- */
+  const wants=co.shout&&co.shout.t>.25&&co.shout.t<2.4,fi=who==='front'?h:coFrontBot(F,d,wants);
+  if(fi.leap&&F.t-(co.smash||-9)>.4){const a=labAhead(F),b=F.nb||(a&&a.s<.32?a.b:null);if(b){co.smash=F.t;F.nb=null;coDrop(b);puff(b.x+b.w/2,b.y+30,9,BLUE,300);lab.who=F;sfx('land');
+    if(b.cody){c.gap=Math.min(1,c.gap+.06);labPop('Ow!',BLUE);c.at=-.5;coRest()}else labPop('Smash',BLUE)}}
+  if(F.on)co.fq=F.q;const pre={q:co.fq,z:F.z},zip=!!F.z;lab.who=F;stepM(F,{up:fi.up,down:fi.down},dt);
+  if(F.falls>f0){c.gap-=CO.FELL;co.combo=0;coFloor(F.x-1500,F.x+1300,clamp(F.y,fieldY(F.x)-250,fieldY(F.x)+250));coPlace(F.x);if(co.a&&co.a.k!=='lick')coRest();return}
+  /* Cody's own trail splits off when you zip */
+  const g=co.ghost;if(g&&g.wait&&!zip&&F.z){const o=F.z.dir<0?1:-1,y=F.z.y0;g.wait=false;g.m={...F,z:null,buf:null,y,q:pre.q,on:true,zips:1,inv:99,co:'ghost',sk:[]};g.pts=[{x:F.x,y}];g.first=labAim(g.m,o)?(o<0?'up':'down'):''}
+  if(g&&g.m&&!g.m.dead){const m=g.m;m.inv=99;if(m.on)g.q=m.q;const p0={q:g.q,z:m.z},i=g.first?{[g.first]:true}:coFrontBot(m,g.d,false);g.first='';delete i.leap;stepM(m,i,dt);m.x+=clamp(F.x-m.x,-300,300)*dt*2;coNote(m,p0,g.evs,g.pts)}
+  if(coNote(F,pre,co.evs,co.pts)){const e=co.evs[co.evs.length-1];
+    /* a little slack either side of every zip, so a slightly late carrier is still on the trail */
+    for(const b of lab.blocks)if(b.q===e.q0&&b.x>e.x0-60&&b.x<e.x0+300||b.q===e.q&&b.x>e.x1-380&&b.x<e.x1+30)b.safe=true}
+  for(const b of labNear(F.x-80))if(b.block&&b.x+b.w<F.x&&(b.q===F.q||b.block==='ball'))b.safe=true;
+  /* ---- back ---- */
+  for(const e of co.evs)if(!e.done&&(B.q===e.q&&B.x>e.x1-40||B.x>e.x1+450))e.done=true;
+  const fool=g&&g.m&&g.fool&&g.evs.length,list=fool?g.evs:co.evs;if(fool)for(const e of g.evs)if(!e.done&&(B.q===e.q&&B.x>e.x1-40||B.x>e.x1+450))e.done=true;
+  const bi=who==='back'?h:coBackBot(B,d,list);if(who==='back'&&bi.leap&&!co.shout)coShout();
+  lab.who=B;stepM(B,{up:bi.up,down:bi.down},dt);
+  if(B.falls>b0){c.gap-=CO.FELL;co.combo=0;const e=co.evs.filter(e=>e.x1<=B.x+60).pop();let q=e?e.q:co.floor;
+    if(q&&q.x<B.x&&q.x+q.w>B.x+60){B.q=q;B.y=q.y}else{const n=co.evs.find(e=>e.x1>B.x);if(n){B.q=n.q;B.y=n.q.y;B.x=n.x1}}}
+  if(B.hits>h0){c.gap-=co.a&&co.a.hot?CO.LICK:CO.HIT;co.combo=0;if(co.a&&co.a.hot){co.log.licked=(co.log.licked||0)+1;lab.haz=[];B.nh=null;coRest()}else co.log.bonk=(co.log.bonk||0)+1}
+  /* the carrier eases into place behind. The blocker's speed is never touched */
+  if(!(B.wait>0)&&!B.z)B.x+=clamp((F.x-B.x-CO.SEP)*1.6,-520,520)*dt;
+  co.evs=co.evs.filter(e=>e.x1>B.x-1500);if(co.pts.length>2&&co.pts[1].x<B.x-200)co.pts.shift();
+  coCody(dt);
+}
+function coShout(){lab.co.shout={t:0};lab.co.shouts=(lab.co.shouts||0)+1;sfx('spring')}
+/* ---------- what he gets up to ---------- */
+function coCody(dt){
+  const co=lab.co,{F,B}=co,c=lab.c,R=lab.R,a=co.a,auto=coHuman()!=='back';c.t+=dt;c.jolt=Math.max(0,c.jolt-dt*1.8);c.gap-=(CO.DRAIN+B.t*.00006)*dt;
+  if(co.shout&&(co.shout.t+=dt)>2.6)co.shout=null;
+  if(B.x>B.far){B.score+=(B.x-B.far)/40*MULT[Math.min(co.combo,MULT.length-1)];B.far=B.x}
+  if(c.gap<=0&&!lab.over){const s=Math.round(B.score),b=store.get('co5',0);if(!co.watch)store.set('co5',Math.max(b,s));lab.over={t:0,s,best:Math.max(b,s),record:!co.watch&&s>b&&b>0};sfx('eaten');shake=16;return}
+  if(!a){if(c.t>c.next&&!co.sw&&!(B.wait>0)&&!(F.wait>0)&&F.x-B.x>CO.SEP-250)coPick();return}
+  a.t+=dt;
+  if(a.k==='lick'||a.k==='fake'){
+    if(B.on||B.z)c.row=lerp(c.row,labRow(B),Math.min(1,dt*(a.t<.05?99:20)));c.fo=c.row;
+    /* a bot carrier calls it, and now and then falls for a fake */
+    if(auto&&!a.said&&a.t>a.call){a.said=true;if(a.k==='lick'||R()<.22)coShout()}
+    if(a.k==='fake'){if(a.t>a.dur*.8){lab.who=B;labPop('Hehe');sfx('burp');coRest(1.4)}return}
+    if(!a.hot&&a.t>=a.dur){a.hot=true;a.h={id:lab.id++,kind:'lick',off:c.row,x0:B.x-TR.BACK,v:B.vx+TR.TONGUE,len:9000,hh:34,t0:B.t,t1:B.t+1.1,out:true};lab.haz=[a.h];c.k='lick';sfx('swing')}
+    /* it follows you. Only a swap gets you out of this one */
+    if(a.hot){a.h.off=c.row;if(a.t>a.dur+1.1){lab.haz=[];coRest()}}
+  }else if(a.k==='trail'){const g=co.ghost;if(!g||g.m&&(a.on=(a.on||0)+dt)>3.2||g.m&&g.m.dead||a.t>6){if(g&&g.m)puff(g.m.x,g.m.y-40,14,INK,300);co.ghost=null;coRest()}}
+  else if(a.k==='wall'){
+    if(auto&&!a.said&&a.t>.5){a.said=true;if(R()<.2)coShout();else{lab.who=B;labPop("He's gone!",RED)}}
+    if(!lab.blocks.includes(a.b)||F.x>a.b.x+90){a.b.cody=false;a.b.safe=true;c.at=-.9;coRest()}}
+}
+function coPick(){
+  const co=lab.co,c=lab.c,R=lab.R,F=co.F;let k=['lick','lick','fake','trail','lick','wall'][co.n];
+  if(!k){const o=['lick','lick','fake','trail','wall'].filter(e=>e!==co.last||e==='lick');k=o[R()*o.length|0]}if(co.want)k=co.want;
+  /* never an attack without something to ram, or a disguise without a wall to be */
+  const near=coWalls(.7,2.3);if((k==='lick'||k==='fake')&&near.length<3)return;
+  const dur=lerp(3.1,2.2,clamp(co.n/22,0,1)),a={k,t:0,dur,call:.5+R()*.5};
+  if(k==='wall'){const o=coWalls(1.1,1.9).filter(b=>Math.abs(b.y-F.y)<420);if(!o.length)return;a.b=o[R()*o.length|0];a.b.cody=true}
+  if(k==='trail')co.ghost={wait:true,d:{f:0},evs:[],pts:[],fool:R()<.35};
+  co.want='';co.n++;co.last=k;co.a=a;c.t=0;c.k=k==='lick'?'aim':k==='fake'?'fake':k==='wall'?'flop':'idle';co.log[k]=(co.log[k]||0)+1;if(k==='lick'||k==='fake'){c.row=labRow(co.B);sfx('inhale')}
+}
+/* ---------- frame and picture ---------- */
+function coFrame(now,dt){
+  const co=lab.co;if(lab.over){lab.over.t+=dt;if(co.watch&&lab.over.t>2.5){coStart(true);return}coDraw(now,dt);return}
+  if(co.sw&&(co.sw.t+=dt)>CO.SWAP)co.sw=null;
+  if(lab.stop>0)lab.stop-=dt;else lab.acc=Math.min(.12,lab.acc+dt*(co.sw?.35:1));
+  while(lab.acc>=T.STEP&&!lab.over){coStep(T.STEP);lab.acc-=T.STEP;lab.t+=T.STEP}
+  if(co.B.x>Math.min(...lab.rows)-8600)labMore();coDraw(now,dt);
+}
+const coWorld=()=>1/Math.max(cam.s,.42);
+function coCookie(x,y,r,c){seed(730);ring(x,y,r,r,{c,fill:'#fff',w:1.2});for(const[a,b]of[[-.4,-.35],[.35,-.4],[.05,.15],[-.45,.4],[.5,.35]])el(x+a*r,y+b*r,r*.16,r*.16,c)}
+/* a dashed line along the floor, with little arrows at the zips. His copy is shakier */
+function coTrail(pts,bad,t){
+  let n=0;for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],up=Math.abs(a.y-b.y)>40,w=bad&&!calm?()=>(Math.random()-.5)*9:()=>0;
+    seed(900+(Math.round(a.x/70)%40));if(up){pen([[a.x+w(),a.y-24],[b.x+w(),b.y-24]],{c:BLUE,w:1.2,wob:bad?1.6:.4});arrow(b.x,b.y-24,15,0,Math.sign(b.y-a.y),BLUE,1.1)}
+    else if(n++%2===0)pen([[a.x,a.y-24+w()],[b.x,b.y-24+w()]],{c:BLUE,w:1.5,wob:bad?1.8:.3})}
+}
+function coDraw(now,dt){
+  const co=lab.co,{F,B}=co,c=lab.c,t=now/1000,who=coHuman(),all=co.watch,s0=labZoom(),Z=1/Math.max(s0,.42);boil=calm?0:Math.floor(t*4.5)%4;rdt=dt;cam.s=s0;
+  const vw=W/s0,vh=H/s0,want=B.x+vw*.35,frozen=lab.over||lab.stop>0||B.wait>0;
+  cam.x=Math.abs(cam.x-want)>vw*.5?want:want+(cam.x+(frozen?0:B.vx*dt*(co.sw?.35:1))-want)*Math.exp(-dt*6);
+  lab.cy=lerp(lab.cy,fieldY(B.x+800)-34,Math.min(1,dt*3));cam.y=lab.cy+vh*.1;
+  co.see=lerp(co.see,all||who==='front'||lab.over?1:0,Math.min(1,dt*7));const tell=all||who==='back'||!!lab.over;
+  shake=Math.max(0,shake-dt*40);const sh=calm?0:shake;
+  LW=lw;world=false;g.fillStyle='#fff';g.fillRect(0,0,W,H);backdrop({lv:1});
+  g.save();g.translate(W/2+(Math.random()-.5)*sh,H*.6+(Math.random()-.5)*sh);g.scale(s0,s0);g.translate(-cam.x,-cam.y);LW=lw/s0*.9;world=true;
+  const x0=cam.x-vw/2-80,x1=cam.x+vw/2+80;
+  /* the blocker gets no hints from his face either */
+  const cody=()=>{const k=c.k;if(!tell&&k!=='lick')c.k='idle';labCody(t,dt,B.x,B.y,vw,vh);c.k=k};if(!lab.over)cody();
+  for(const q of lab.plats){if(q.x>x1||q.x+q.w<x0)continue;seed(q.id*3+1000);if(q.kind==='blue'){box(q.x,q.y,q.w,LT.THICK,{c:BLUE});for(let a=40;a<q.w-20;a+=90)pen([[q.x+a-7,q.y+6],[q.x+a+6,q.y+13],[q.x+a-7,q.y+20]],{c:BLUE,w:.8,wob:.15})}else box(q.x,q.y,q.w,LT.THICK)}
+  g.globalAlpha=who==='front'?.3:1;coTrail(co.pts.concat({x:F.x,y:F.z?F.z.y0:F.y}),false,t);g.globalAlpha=1;
+  const gh=co.ghost;if(tell&&gh&&gh.m){coTrail(gh.pts.concat({x:gh.m.x,y:gh.m.z?gh.m.z.y0:gh.m.y}),true,t)}
+  if(co.see>.03)for(const b of lab.blocks)if(!b.hit&&b.x<x1&&b.x+b.w>x0){seed(b.id*3+7);g.globalAlpha=co.see*(b.safe?.3:1);const near=who==='front'&&b.x>F.x&&b.x-F.x<F.vx*.32&&Math.abs(b.y+b.h-F.y)<20,RC=near?BLUE:RED;
+    if(b.block==='spike')pen([[b.x,b.y+b.h],[b.x+b.w*.28,b.y],[b.x+b.w*.5,b.y+b.h*.6],[b.x+b.w*.74,b.y+2],[b.x+b.w,b.y+b.h],[b.x,b.y+b.h]],{c:RC,fill:'#fff',w:1.1});
+    else if(b.block==='wall'){box(b.x,b.y,b.w,b.h,{c:RC});scrib(b.x+6,b.y+8,b.w-12,b.h-16,{c:RC,w:.7})}
+    else{const X=b.x+30,Y=ballY(b,B.t);for(let i=0;i<8;i++){const a=i*TAU/8+B.t*2;pen([[X+Math.cos(a)*25,Y+Math.sin(a)*25],[X+Math.cos(a)*41,Y+Math.sin(a)*41]],{c:RC,w:.9,wob:.2})}ring(X,Y,25,25,{c:RC,fill:'#fff',w:1.1})}
+    /* it is him. Two eyes peek over the top, if you look */
+    if(b.cody&&(all||Math.sin(t*5)>-.35)){const X=b.x+b.w/2;for(const s of[-1,1]){ring(X+s*13,b.y-9,11,12,{w:.7,fill:'#fff'});el(X+s*13-3,b.y-8,4,4,INK)}}}
+  g.globalAlpha=1;
+  if(tell||c.k==='lick'){const k=c.k;if(!tell)c.row=c.row;labTricks(t,dt,B.x,B.y,x0,x1)}
+  const a=co.a;if(tell&&a&&a.k==='lick'&&!a.hot){const k=clamp(a.t/a.dur,0,1);if(a.t>a.dur-1)labDash(c.row,x0,x1,t,true);seed(645);ring(B.x,B.y-34,60+150*(1-k),60+150*(1-k),{c:RED,w:k>.7?1.7:.9})}
+  for(const q of lab.smears){q.t+=dt;const a=clamp(q.t/.16,0,1);g.globalAlpha=1-a;for(const o of[-15,0,15]){seed(600+o);pen([[lerp(q.x0,q.x1,a*.8)+o,lerp(q.y0,q.y1,a*.8)-34],[q.x1+o,q.y1-34]],{w:1.5-a,wob:.5})}}g.globalAlpha=1;lab.smears=lab.smears.filter(q=>q.t<.16);
+  for(const d of dust){d.t+=dt;d.x+=d.vx*dt;d.y+=d.vy*dt;d.vy+=260*dt;const r=d.r*(1-d.t/.6);if(r>0)el(d.x,d.y,r*.75,r*.75,d.c)}dust=dust.filter(d=>d.t<.6);
+  /* where W and S would put you. The carrier gets no warning colour, they have to trust the trail */
+  const me=who==='front'?F:who==='back'?B:null;if(me&&!lab.over&&!me.z&&(me.on||me.zips>0))for(const d of[-1,1]){const q=labAim(me,d);if(q){const lx=Math.max(me.x+me.vx*LT.ZIP,q.x+14),bad=me===F&&lab.blocks.some(b=>b.q===q&&b.block!=='ball'&&lx>b.x-me.vx*.25&&lx<b.x+b.w+8);seed(33+d);arrow(lx,q.y-22,12,0,d,bad?RED:BLUE,1.1)}}
+  const hit=lab.hit&&lab.hit.t<.9?lab.hit:null;
+  if(hit){if(!(lab.stop>0))hit.t+=dt;const k=clamp(hit.t/.3,0,1);if(k<1){const P=[];for(let i=0;i<=20;i++){const a=i*TAU/20+.2,R=(i%2?58:130)*(.8+k*.6);P.push([lerp(hit.x,B.x,.7)+Math.cos(a)*R,hit.y+Math.sin(a)*R])}g.globalAlpha=1-k*k;seed(860);pen(P,{c:RED,fill:'#fff',w:1.9,wob:.5});g.globalAlpha=1}}
+  /* the runners. In a swap they fly past each other */
+  const at=m=>m===F?[F.x,F.y]:[B.x,B.y],spots=[0,1].map(i=>{const m=i===co.front?F:B,o=m===F?B:F;if(!co.sw)return[m,...at(m),0];const k=clamp(co.sw.t/CO.SWAP,0,1),e=k*k*(3-2*k),p=at(o),q=at(m);return[m,lerp(p[0],q[0],e),lerp(p[1],q[1],e)+(m===F?-1:1)*Math.sin(k*Math.PI)*190,k]});
+  const body=(i,m,x,y,k,fat)=>{const z=m.z,v={x,y,vx:m.vx,vy:z?0:m.vy,on:m.on&&!k,ph:m.ph,face:1,landT:m.landT,fall:m.fall,dive:!!z&&z.dir>0,st:'run'};g.save();
+    if(k){g.translate(x,y-34);g.rotate((m===F?1:-1)*k*TAU);g.translate(-x,-(y-34))}else if(z){g.translate(x,y-36);g.scale(.72,1.4);g.translate(-x,-(y-36))}
+    if(m.inv>0&&!k&&m.co!=='ghost'&&Math.sin(t*40)>.5)g.globalAlpha=.45;
+    g.translate(x,y);g.scale(1.25,1.25);g.translate(-x,-y);if(fat){seed(61);ring(x+3,y-36,21,19,{w:1,fill:'#fff'})}drawRunner(v,i*2,'',t);g.restore()};
+  for(let i=0;i<3;i++)for(const m of[F,B]){const k=(t*4+i*.33)%1,Y=m.y-66+(i*23)%64,X=m.x-40-k*190;seed(670+i*3);pen([[X,Y],[X-90,Y]],{w:.55,wob:.3})}
+  if(tell&&gh&&gh.m&&!gh.m.dead)body(co.front,gh.m,gh.m.x,gh.m.y,0,true);
+  if(!(lab.over&&lab.over.t>.2)){spots.forEach(([m,x,y,k],i)=>{body(i,m,x,y,k);if(lab.over)return;text(co.watch?(m===F?'Blocker':'Carrier'):i?'Bot':'You',x,y-(m===B?158:106),17*Z,i?INK:BLUE)});
+    /* the cookie flies across too */
+    const[,bx,by]=spots[1-co.front];if(!lab.over)coCookie(bx,by-118+(calm?0:4*Math.sin(t*6)),21,BLUE)}
+  if(lab.over)cody();
+  lab.pops.forEach((q,i)=>{q.t+=dt;const m=q.m||B;g.globalAlpha=clamp(3-q.t*2.6,0,1);text(q.s,m.x,m.y-190-q.t*50-(lab.pops.length-1-i)*40,27*Z,q.c)});g.globalAlpha=1;lab.pops=lab.pops.filter(q=>q.t<1.1);
+  if(co.shout&&!lab.over){const k=co.shout.t,z=(1+.5*Math.exp(-k*9)+(calm?0:.06*Math.sin(k*30)))*Z;g.globalAlpha=clamp((2.6-k)*3,0,1);text('Swap!',B.x+120*Z*.5,B.y-215,54*z,BLUE);g.globalAlpha=1}
+  g.restore();LW=lw*.72;world=false;
+  const s=clamp(W/900,.62,1),low=short(),by=H-32,bw=Math.min(300,W*.42),r=W/2+bw/2,gy=low?28:by-52,near=c.gap<.34;
+  text(String(Math.round(B.score)),18,40,46*s,co.combo?BLUE:INK,'left');if(!low){text(co.watch?'Bots playing':'Best '+store.get('co5',0),18,40+42*s,22*s,INK,'left');text('Swaps '+co.swaps,18,40+70*s,22*s,INK,'left')}
+  lab.grow=Math.max(0,(lab.grow||0)-dt*3);if(co.combo)text('x'+MULT[Math.min(co.combo,MULT.length-1)],W-70,low?96:by-24,(40+8*Math.min(co.combo,4)+(calm?0:16*lab.grow))*Math.max(s,.62),BLUE);
+  seed(61);pen([[r-bw,gy+15],[r,gy+15]],{c:FAR,w:.7});miniCody(r-26-(bw-26)*clamp(c.gap,0,1),gy+(near&&!calm?Math.sin(t*30)*2.5:0),13,near?RED:INK);coCookie(r,gy,9,BLUE);if(near&&!lab.over)text('He can smell the cookie',W/2,gy+(low?36:-32),20*Math.max(s,.75),RED);
+  if(lab.over){const o=lab.over,k=clamp((o.t-.35)*5,0,1);if(k>0){text('Yum',W/2,H*.3,96*k*Math.max(s,.65),RED);text(o.s+(o.record?', your best!':''),W/2,H*.3+78*s,34*s,INK);if(o.t>1)text(co.watch?'The bots are lunch':lab.touch?'Tap to run again':'Any key to run again',W/2,H*.3+120*s,22*Math.max(s,.75),BLUE)}return}
+  /* what your job is, always on screen */
+  const top=low?64:34;
+  if(all){text('Blocker sees red. Carrier sees Cody.',W/2,top,22*Math.max(s,.7),INK);if(!low)text('Bots playing. 1 lick  2 fake lick  3 fake trail  4 fake wall',W/2,top+30,16,INK)}
+  else if(who==='front'){text('Blocker. Hear swap? Ram red!',W/2,top,26*Math.max(s,.7),BLUE);text((lab.touch?'Tap':'Space')+' smashes red',W/2,top+32,19*Math.max(s,.75),INK)}
+  else{text('Carrier. Follow the blue line',W/2,top,26*Math.max(s,.7),BLUE);text((lab.touch?'Tap':'Space')+' yells swap',W/2,top+32,19*Math.max(s,.75),INK)}
+  if(tell&&a&&!a.hot&&(a.k==='lick'||a.k==='fake'))text(a.k==='lick'?'LICK':'LICK?',W/2+(calm?0:Math.sin(t*45)*3),H*(low?.37:.2),(60+10*Math.sin(a.t*10))*Math.min(1,a.t*6)*Math.max(s,.7),RED);
+  if(all&&a&&a.k==='wall')text('He is the wall',W/2,H*(low?.37:.2),44*Math.max(s,.7),RED);if(all&&gh&&gh.m)text('Fake trail',W/2,H*(low?.37:.2),44*Math.max(s,.7),RED);
+  const q=lab.tap;if(q){q.t+=dt;const k=q.t/.3;if(k>=1)lab.tap=null;else{g.globalAlpha=1-k;seed(51);if(q.d)arrow(q.x,q.y+q.d*(20+50*k),24,0,q.d,BLUE,1.3);else ring(q.x,q.y,22+26*k,22+26*k,{c:BLUE,w:1.2});g.globalAlpha=1}}
+}
 let last=performance.now(),acc=0,was=null;
 function frame(now){
   requestAnimationFrame(frame);const dt=clamp((now-last)/1000,0,.1);last=now;if(lab&&!lab.demo){labFrame(now,dt);return}
@@ -2130,7 +2330,7 @@ function frame(now){
 }
 setInterval(()=>{const now=performance.now();if(net&&document.hidden){readPeers(now);sendNet(now)}},500);
 addEventListener('pagehide',()=>net?.leave());
-if(location.hostname==='localhost')window.FC={LT,SL,GAP,TR,labHaz,hazX,labLick,labHurl,labFlop,labAhead,labAim,labTick,labPath,labDoom,lab:()=>lab,stepM,labMore,labDraw,labStart,hand,gunAt,slotAt,toWorld,newDuo,gunner,runner,buildAt,face,stepChase,toss,loseLife,mouse,swordAngle,SFX,sfx,rig,PLANS,touchShots,shotAt,applyEvent,placeWall,slash,under,hopWindow,bonk,cam,G,T,STAGES,build,stepP,stepC,creatureVsMe,bot,step,startRun,newP,newC,others:()=>others,isHost,render,moveOthers,readPeers,sendNet};
+if(location.hostname==='localhost')window.FC={coStart,coStep,coDraw,coFrame,CO,LT,SL,GAP,TR,labHaz,hazX,labLick,labHurl,labFlop,labAhead,labAim,labTick,labPath,labDoom,lab:()=>lab,stepM,labMore,labDraw,labStart,hand,gunAt,slotAt,toWorld,newDuo,gunner,runner,buildAt,face,stepChase,toss,loseLife,mouse,swordAngle,SFX,sfx,rig,PLANS,touchShots,shotAt,applyEvent,placeWall,slash,under,hopWindow,bonk,cam,G,T,STAGES,build,stepP,stepC,creatureVsMe,bot,step,startRun,newP,newC,others:()=>others,isHost,render,moveOthers,readPeers,sendNet};
 attract();drawStages();drawTitle();show(!SOLO&&/^#join-[a-z0-9]{4}$/.test(location.hash)?'pals':'menu');requestAnimationFrame(frame);
 }
 </script>
