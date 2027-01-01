@@ -9,6 +9,7 @@
 <style>
 :root{--ink:#111;--blue:#2b62d9;--box:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cpath d='M3 7Q18 4 40 6T80 4T117 6Q114 40 116 62T114 116Q90 114 70 116T4 114Q7 85 4 60T6 2' fill='none' stroke='%23111' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") 12/12px/0 stretch;color-scheme:light}
 *{box-sizing:border-box;min-width:0}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}input{-webkit-user-select:text;user-select:text}button{touch-action:manipulation}
 [hidden]{display:none!important}
 html,body{height:100%;margin:0;overflow:hidden;background:#fff;color:var(--ink);font:400 18px/1.35 'Patrick Hand',system-ui,sans-serif}
 #cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
@@ -57,6 +58,7 @@ li span:last-child{margin-left:auto}
 #scores [aria-pressed=true]{color:var(--blue);text-decoration:underline}
 .lb{list-style:none;margin:0;padding:0;display:grid;gap:0 26px}.lb li{font-size:19px;line-height:1.35;gap:8px;min-width:0}.lb li b{font-weight:400;width:1.5em;flex:none;text-align:right}.lb li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lb li.me{color:var(--blue)}@media(min-width:560px){#overList{grid-template-columns:1fr 1fr;grid-template-rows:repeat(5,auto);grid-auto-flow:column}}
 #quote{position:relative;justify-self:start;margin:26px 0 8px;transform:rotate(-3deg)}#quote img{display:block;width:281px;max-width:100%;border:3px solid #111}#quote:before{content:"";position:absolute;left:50%;top:-12px;width:74px;height:22px;margin-left:-37px;background:#fff;border:2px solid #111;transform:rotate(4deg);z-index:1}
+@media(max-height:499px) and (orientation:landscape){#board{left:auto;right:8px;top:60px;width:min(290px,36vw);transform:none}#board #overList{display:grid;grid-template-columns:1fr;grid-template-rows:none;grid-auto-flow:row}#nick{width:120px}}
 </style>
 </head>
 <body>
@@ -107,7 +109,7 @@ li span:last-child{margin-left:auto}
     <li>Blinking? Cody is about to slurp it.</li>
     <li>Don't get eaten.</li>
   </ul>
-  <p class="note">On a phone: top left is up, bottom left is down, right side is Space.</p>
+  <p class="note">On a phone: left thumb swipes up or down, right thumb taps to go through red.</p>
   <div id="oldKeys"><p class="big" style="font-size:24px">With bots or friends</p>
   <p class="note">W jumps, A and D run, S falls fast. Left click whacks spit, right click drops a platform. On the gun, left click shoots and right click builds.</p></div>
   <button class="main" id="helpOk">Got it</button>
@@ -931,9 +933,10 @@ cv.addEventListener('pointerdown',e=>{
   if(t?e.clientX<innerWidth/2:e.button===0)slash();else if(t||e.button===2)placeWall();
 });
 addEventListener('pointermove',e=>{
+  if(e.pointerType==='touch')labSwipe(e);
   if(e.pointerType!=='touch'||fingers.get(e.pointerId)==='g'){mouse.x=e.clientX;mouse.y=e.clientY;mouse.seen=true}
 });
-for(const n of['pointerup','pointercancel'])addEventListener(n,e=>{if(fingers.get(e.pointerId)==='g')hand.fire=false;fingers.delete(e.pointerId)});
+for(const n of['pointerup','pointercancel'])addEventListener(n,e=>{if(n==='pointerup'&&e.pointerType==='touch')labSwipe(e);if(fingers.get(e.pointerId)==='g')hand.fire=false;fingers.delete(e.pointerId)});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 function readInput(){
   const f=[...fingers.values()],any=t=>[...keys].some(t);
@@ -1519,7 +1522,7 @@ let lab=null;
 const labP=()=>({x:60,y:0,vx:LT.BASE,vy:0,on:true,z:null,q:null,zips:1,buf:null,coy:0,t:0,inv:0,boost:0,landT:9,fall:0,ph:0,falls:0,top:0,hits:0,misses:0,ghosts:0,combo:0,far:60,score:0,safe:0,gb:null,nb:null,nt:0,hang:0,late:0,sk:[],nh:null,nht:0,see:0,fl:0});
 function labStart(hard=!!(lab&&lab.hard)){
   boardHide();net?.leave();net=null;labNew(false,hard);
-  G.mode='menu';G.duo=null;keys.clear();show(null);$('top').hidden=false;document.activeElement?.blur?.();
+  lab.touch=thumbs;G.mode='menu';G.duo=null;keys.clear();show(null);$('top').hidden=false;document.activeElement?.blur?.();
 }
 function labNew(demo,hard){
   lab={demo,hard,catch:null,pr:0,pn:0,say:{at:0,last:-9},m:labP(),t:0,acc:0,plats:[],blocks:[],cell:new Map(),id:1,R:rng(Math.random()*1e9|0),pops:[],smears:[],ghosts:[],press:{},v:{},cy:0,touch:false,rows:[],fly:[],haz:[],snack:null,toss:null,c:{was:'',did:{},plan:'slurp',left:0,row:0,more:false,munch:0,snackT:0,spot:null,tl:0,spit:0,mad:0,combo:false,fake:false,fo:0,boing:null,side:'behind',to:'behind',k:'idle',t:0,next:4,n:0,past:[],group:-1,high:.5,pace:0,oops:0,bad:0,open:0,fat:0,at:.1,doom:[],warn:0,pass:false,gap:.9,jolt:0}};
@@ -1541,7 +1544,9 @@ function labDemo(){
   return p;
 }
 /* an upright phone zooms out, so there is still something ahead to read */
-const labZoom=()=>Math.max(W/LT.VIEW,Math.min(H/1250,W/1250));
+/* phones: sideways fits every row, upright looks further ahead */
+const short=()=>H<500&&W>H,tall=()=>W<600&&H>W;
+const labZoom=()=>short()?H/1090:tall()?W/1450:Math.max(W/LT.VIEW,Math.min(H/1250,W/1250));
 function labPlat(x,y,w,kind){const q={x,y,w,kind,id:lab.id++,gone:0};lab.plats.push(q);return q}
 /* ---------- the field: short staggered platforms at about six heights, most of them with something nasty at the far end ----------
    Every platform secretly belongs to one of three groups, mixed so its neighbours are mostly from the other two. */
@@ -1836,9 +1841,20 @@ function labPress(k){if(lab){lab.press[k]=true}}
 function labDown(e){
   const c=e.code;if(c.startsWith('Arrow')||c==='Space')e.preventDefault();if(e.repeat)return;
   if(c==='Escape'){toMenu();return}if(c==='KeyR'){labStart();return}if(c==='KeyM'){$('mute').click();return}
-  lab.touch=false;if(lab.over){if(lab.over.t>.7)labStart();return}if(c==='KeyW'||c==='ArrowUp')labPress('up');if(c==='KeyS'||c==='ArrowDown')labPress('down');if(c==='Space')labPress('leap');
+  lab.touch=thumbs=false;if(lab.over){if(lab.over.t>.7)labStart();return}if(c==='KeyW'||c==='ArrowUp')labPress('up');if(c==='KeyS'||c==='ArrowDown')labPress('down');if(c==='Space')labPress('leap');
 }
-function labTap(e){if(e.pointerType!=='touch')return;lab.touch=true;if(lab.over){if(lab.over.t>.7){labStart();lab.touch=true}return}labPress(e.clientX>innerWidth/2?'leap':e.clientY<innerHeight/2?'up':'down')}
+/* thumbs: the left one swipes up or down from wherever it lands, the right one taps to go through. One swipe is one zip,
+   and it counts as soon as the thumb moves, not when it lifts */
+let thumbs=matchMedia('(pointer:coarse)').matches;const FLICK=12;
+function labTap(e){
+  if(e.pointerType!=='touch')return;lab.touch=thumbs=true;if(lab.over){if(lab.over.t>1)labStart();return}
+  if(e.clientX>innerWidth/2){labPress('leap');lab.tap={x:e.clientX,y:e.clientY,d:0,t:0}}else fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+}
+function labSwipe(e){
+  const f=fingers.get(e.pointerId);if(!lab||lab.demo||lab.over||!f||f.y===undefined||f.used)return;
+  const dy=e.clientY-f.y;if(Math.abs(dy)<FLICK||Math.abs(dy)<Math.abs(e.clientX-f.x)*.7)return;
+  f.used=true;labPress(dy<0?'up':'down');lab.tap={x:f.x,y:f.y,d:Math.sign(dy),t:0};
+}
 function labFrame(now,dt){
   const m=lab.m;if(lab.over){lab.over.t+=dt;if(lab.over.t>.7&&!lab.over.shown){lab.over.shown=true;boardShow()}labDraw(now,dt,m.x,m.y);return}
   lab.acc=Math.min(.12,lab.acc+dt);
@@ -1908,7 +1924,7 @@ function labDraw(now,dt,x,y){
   const m=lab.m,t=now/1000,fast=clamp((m.vx-LT.BASE)/(LT.MAX-LT.BASE),0,1),s0=labZoom();boil=calm?0:Math.floor(t*4.5)%4;rdt=dt;cam.s=s0;
   /* the menu sits on the left, so there the game plays in the room beside it */
   if(lab.demo&&menuOpen==='menu'&&lab.pn--<=0){lab.pn=30;const r=$('menu').firstElementChild.getBoundingClientRect().right/W;lab.pr=r<.72?r:0}
-  const vw=W/s0,vh=H/s0,wantX=x+vw*(lab.demo&&lab.pr?.5-lab.pr-.17:lerp(.29,.34,fast));cam.x=Math.abs(cam.x-wantX)>vw*.5?wantX:wantX+(cam.x+(m.wait>0?0:m.vx*dt)-wantX)*Math.exp(-dt*9);
+  const vw=W/s0,vh=H/s0,wantX=x+vw*(lab.demo&&lab.pr?.5-lab.pr-.17:tall()?lerp(.32,.37,fast):lerp(.29,.34,fast));cam.x=Math.abs(cam.x-wantX)>vw*.5?wantX:wantX+(cam.x+(m.wait>0?0:m.vx*dt)-wantX)*Math.exp(-dt*9);
   /* the whole field fits on screen, so the camera only drifts */
   lab.cy=lerp(lab.cy,fieldY(x+500)-34+clamp((y-fieldY(x))*.22,-90,90),Math.min(1,dt*3));cam.y=lab.cy+vh*.1;
   shake=Math.max(0,shake-dt*40);const sh=calm?0:shake*(lab.demo?.35:1);
@@ -1948,19 +1964,24 @@ function labDraw(now,dt,x,y){
   lab.pops.forEach((q,i)=>{q.t+=dt;g.globalAlpha=clamp(3-q.t*3.4,0,1);text(q.s,x,y-120-q.t*50-(lab.pops.length-1-i)*34,24/Math.max(s0,.5),q.c)});g.globalAlpha=1;lab.pops=lab.pops.filter(q=>q.t<.85);
   g.restore();LW=lw*.72;world=false;if(lab.demo)return;
   const s=clamp(W/900,.62,1),bw=Math.min(420,W*.6),bx=W/2-bw/2,by=H-32,zz=clamp(m.vx/LT.MAX,0,1)*(bw-10);seed(5);
-  box(bx,by-10,bw,20);if(zz>6)scrib(bx+5,by-5,zz,10,{c:m.vx>LT.BASE+20?BLUE:INK});
-  text(Math.round(m.vx*.09)+' km/h',W/2,by-46,36*s,INK);text(String(Math.round(m.score)),18,40,46*s,m.combo?BLUE:INK,'left');text((lab.hard?'Hard best ':'Best ')+store.get(modeKey('best5'),0),18,40+42*s,22*s,INK,'left');text('Top '+Math.round(m.top*.09),18,40+70*s,22*s,INK,'left');text('Slurps '+lab.c.n,18,40+98*s,22*s,INK,'left');if(lab.c.mad)text('Angry '+lab.c.mad,18,40+126*s,22*s,RED,'left');
+  const low=short();if(!low)box(bx,by-10,bw,20);if(!low&&zz>6)scrib(bx+5,by-5,zz,10,{c:m.vx>LT.BASE+20?BLUE:INK});
+  if(low)text(Math.round(m.vx*.09)+' km/h',18,80,24,INK,'left');else text(Math.round(m.vx*.09)+' km/h',W/2,by-46,36*s,INK);text(String(Math.round(m.score)),18,40,46*s,m.combo?BLUE:INK,'left');if(!low){text((lab.hard?'Hard best ':'Best ')+store.get(modeKey('best5'),0),18,40+42*s,22*s,INK,'left');text('Top '+Math.round(m.top*.09),18,40+70*s,22*s,INK,'left');text('Slurps '+lab.c.n,18,40+98*s,22*s,INK,'left')}if(lab.c.mad)text('Angry '+lab.c.mad,18,low?108:40+126*s,22*s,RED,'left');
   /* the multiplier: bigger as it grows, and it breaks when you get hit */
-  {const slim=W-bx-bw<150,mx=slim?W-62:bx+bw+Math.min(64,(W-bx-bw)/2),my=slim?by-150:by-24;lab.grow=Math.max(0,(lab.grow||0)-dt*3);
+  {const slim=W-bx-bw<150,mx=slim||low?W-62:bx+bw+Math.min(64,(W-bx-bw)/2),my=low?96:slim?by-150:by-24;lab.grow=Math.max(0,(lab.grow||0)-dt*3);
     if(m.combo)text('x'+multOf(m),mx,my,(38+9*Math.min(m.combo,4)+(calm?0:16*lab.grow))*Math.max(s,.62),BLUE);
     const q=lab.shat;if(q){q.t+=dt;const k=q.t/.7;if(k>=1)lab.shat=null;else if(!m.combo){g.globalAlpha=1-k;text(q.s,mx,my+k*26,50*Math.max(s,.62),RED);for(let i=0;i<9;i++){const a=i*TAU/9+.3,D=(18+80*k),X=mx+Math.cos(a)*D,Y=my+Math.sin(a)*D+90*k*k;seed(820+i*3);pen([[X,Y],[X+Math.cos(a+1+k*4)*13,Y+Math.sin(a+1+k*4)*13]],{c:RED,w:1})}g.globalAlpha=1}}}
   /* the gap: him on the left, you on the right */
-  {const c=lab.c,w=Math.min(300,W*.42),x1=W/2+w/2,gy=by-98,dire=lab.hard&&c.gap<=HARD.FELL,near=c.gap<.34||dire,hx=x1-26-(w-26)*clamp(c.gap,0,1);seed(61);pen([[x1-w,gy+15],[x1,gy+15]],{c:FAR,w:.7});miniCody(hx,gy+(near&&!calm?Math.sin(t*30)*2.5:0),13,dire?RED:INK);seed(62);ring(x1,gy-9,5,5,{w:.7,fill:'#fff'});pen([[x1,gy-4],[x1,gy+6],[x1-5,gy+14]],{w:.7});pen([[x1,gy+6],[x1+6,gy+14]],{w:.7});
-    if(near&&!lab.over)text(dire?'Do not fall!':'He can smell you',W/2,gy-32,20*Math.max(s,.75),RED)}
-  if(lab.over){const o=lab.over,k=clamp((o.t-.35)*5,0,1);if(k>0){text('Yum',W/2,H*.3,96*k*Math.max(s,.65),RED);text(o.s+(o.record?', your best!':'')+(lab.c.mad?' Angry '+lab.c.mad:''),W/2,H*.3+78*s,34*s,INK);if(o.t>.7)text(lab.touch?'Tap to run again':'Any key to run again',W/2,H*.3+120*s,22*Math.max(s,.75),BLUE)}}
+  {const c=lab.c,w=Math.min(300,W*.42),x1=W/2+w/2,gy=low?28:by-98,dire=lab.hard&&c.gap<=HARD.FELL,near=c.gap<.34||dire,hx=x1-26-(w-26)*clamp(c.gap,0,1);seed(61);pen([[x1-w,gy+15],[x1,gy+15]],{c:FAR,w:.7});miniCody(hx,gy+(near&&!calm?Math.sin(t*30)*2.5:0),13,dire?RED:INK);seed(62);ring(x1,gy-9,5,5,{w:.7,fill:'#fff'});pen([[x1,gy-4],[x1,gy+6],[x1-5,gy+14]],{w:.7});pen([[x1,gy+6],[x1+6,gy+14]],{w:.7});
+    if(near&&!lab.over)text(dire?'Do not fall!':'He can smell you',W/2,gy+(low?36:-32),20*Math.max(s,.75),RED)}
+  if(lab.over){const o=lab.over,k=clamp((o.t-.35)*5,0,1);if(k>0){text('Yum',W/2,H*.3,96*k*Math.max(s,.65),RED);text(o.s+(o.record?', your best!':'')+(lab.c.mad?' Angry '+lab.c.mad:''),W/2,H*.3+78*s,34*s,INK);if(o.t>(lab.touch?1:.7))text(lab.touch?'Tap to run again':'Any key to run again',W/2,H*.3+120*s,22*Math.max(s,.75),BLUE)}}
   {const c=lab.c,also=c.k!=='lick'&&!lab.over&&lab.haz.some(h=>h.kind==='lick'&&m.t<h.t0);if(also)text('and lick',W/2,H*.2+70*Math.max(s,.7),44*Math.max(s,.7),RED);
     const w=c.k==='fake'?'LICK?':c.k==='lick'&&lab.haz.some(h=>h.kind==='lick'&&m.t<h.t0)?'LICK':c.k==='hurl'&&lab.haz.some(h=>h.kind==='chunk'&&m.t<h.t0)?'BUUURP':c.k==='flop'&&m.t<c.tl?'FLOP':'';if(w&&!lab.over)text(w,W/2+(calm?0:Math.sin(t*45)*3),H*(w==='FLOP'&&c.spot.off<0?.72:.2),(66+12*Math.sin(c.t*10))*Math.min(1,c.t*6)*Math.max(s,.7),RED);if(c.k==='warn'&&!lab.over){const k=Math.min(1,c.t*6);text('SLURP',W/2+(calm?0:Math.sin(t*45)*3),H*(c.side==='above'?.36:.2),(70+14*Math.sin(c.t*10))*k*Math.max(s,.7),RED)}}
-  if(lab.t<9){const ty=W>880?34:132;text(lab.touch?'Left side: up and down. Right side: through red':'W up. S down. Space through red',W/2,ty,23*Math.max(s,.7),BLUE);text('Chase the blue. Red bad',W/2,ty+32,20*Math.max(s,.75),INK)}
+  /* the thumb leaves a little mark, so you know it counted */
+  const q=lab.tap;if(q){q.t+=dt;const k=q.t/.3;if(k>=1)lab.tap=null;else{g.globalAlpha=1-k;seed(51);if(q.d)arrow(q.x,q.y+q.d*(20+50*k),24,0,q.d,BLUE,1.3);else ring(q.x,q.y,22+26*k,22+26*k,{c:BLUE,w:1.2});g.globalAlpha=1}}
+  if(lab.t<9&&lab.touch&&!lab.over){const up=tall(),y=up?H*.72:H*.66,f=up?22:26,l=W*(up?.24:.13),r=W*(up?.76:.87);g.globalAlpha=clamp(9-lab.t,0,1);
+    seed(41);arrow(l,y-34,15,0,-1,BLUE,1.1);text('Swipe',l,y,f,BLUE);seed(42);arrow(l,y+34,15,0,1,BLUE,1.1);text('Tap',r,y-f*.6,f,BLUE);text('through red',r,y+f*.6,f*.8,RED);
+    text('Chase the blue. Red bad',W/2,up?132:84,18,INK);if(up)text('Turn your phone. It helps',W/2,160,18,INK);g.globalAlpha=1}
+  else if(lab.t<9&&!lab.touch){const ty=W>880?34:132;text('W up. S down. Space through red',W/2,ty,23*Math.max(s,.7),BLUE);text('Chase the blue. Red bad',W/2,ty+32,20*Math.max(s,.75),INK)}
 }
 let last=performance.now(),acc=0,was=null;
 function frame(now){
