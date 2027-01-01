@@ -1820,12 +1820,12 @@ function stepM(m,i,dt){
     if(hit)labLandOn(m,hit,m.vy,live);else m.y=b;
   }
   /* touching it is not a hit yet: a Space that comes a moment late still counts. */
-  const ouch=()=>{m.nb=null;m.vx=lab.hard?Math.max(LT.BASE*.45,m.vx*HARD.SLOW):Math.max(LT.BASE*.6,m.vx*.55);m.inv=.7;m.hits++;if(live){labPop('Ouch!',RED);sfx('hurt');shake=8;puff(m.x,m.y-34,10,RED,260)}};
+  const ouch=(what,b)=>{const was=m.vx;m.nb=null;m.vx=lab.hard?Math.max(LT.BASE*.45,m.vx*HARD.SLOW):Math.max(LT.BASE*.6,m.vx*.55);m.inv=.7;m.hits++;if(live)labHit(m,what,b,was-m.vx)};
   if(m.gb&&(m.x>m.gb.x+m.gb.w+8||labGone(m.gb.q,m))){m.gb=null;m.safe++;m.vx=Math.max(LT.BASE*.9,m.vx*LT.SLIP);m.hang=LT.HANG;m.zips=1;if(live)labPop('Phew')}
-  if(m.nb){if((m.nt-=dt)<=0)ouch()}
+  if(m.nb){if((m.nt-=dt)<=0)ouch(m.nb.block,m.nb)}
   else if(m.inv<=0&&!m.z)for(const b of labNear(m.x))if(b.block&&b!==m.gb&&!labGone(b.q,m)&&m.x>b.x-12&&m.x<b.x+b.w+8){if(b.block==='ball'?Math.abs(m.y-34-ballY(b,m.t))>50:m.y<=b.y+8||m.y-62>=b.y+b.h)continue;m.nb=b;m.nt=LT.LATE;break}
   /* the same bit of grace, and zipping away in time still saves you */
-  if(m.nh){if(m.z||m.gb)m.nh=null;else if((m.nht-=dt)<=0){m.sk=m.sk.concat(m.nh.id);m.nh=null;ouch()}}
+  if(m.nh){if(m.z||m.gb)m.nh=null;else if((m.nht-=dt)<=0){m.sk=m.sk.concat(m.nh.id);const k=m.nh.kind;m.nh=null;ouch(k)}}
   else if(lab.haz.length&&m.inv<=0&&!m.z&&!m.gb){const o=labHaz(m,.001);if(o){m.nh=o.h;m.nht=LT.LATE}}
   /* thrown by a belly flop */
   if(m.on&&m.q.fl&&m.fl!==m.q.fl&&m.t>=m.q.fl&&m.t<m.q.fl+1){m.fl=m.q.fl;m.boost=1.5;m.vx=LT.MAX*1.18;if(live){labPop('Boing!',BLUE);sfx('spring')}}
@@ -1836,6 +1836,13 @@ function stepM(m,i,dt){
     let q=null;for(const p of lab.plats)if(!p.off&&p.x<m.x+150&&p.x+p.w>m.x-1100&&(!q||p.x>q.x))q=p;if(!q){q=labPlat(m.x-200,fieldY(m.x),900,'plain');labCells()}
     if(lab.hard)lab.catch={t:0,x:m.x,out:false};
     m.dead=false;m.falls++;m.x=q.x+40;m.y=q.y;m.vx=LT.BASE;m.vy=0;m.on=true;m.q=q;m.zips=1;m.buf=null;m.nb=null;m.gb=null;m.wait=lab.hard?.8:.35;m.inv=lab.hard?1.5:1;m.boost=0;if(!lab.hard)labPop('You fell',RED);sfx('fell')}
+}
+/* a hit: everything stops for a blink, the thing breaks, you go head over heels, and it says what it was and what it cost.
+   Only for show: you can still zip out of the tumble */
+const HITS={spike:'Spiked!',wall:'Bonk!',ball:'Balled!',lick:'Licked!',chunk:'Splat!',flop:'Squished!'};
+function labHit(m,k,b,lost){
+  const wet=!b,bits=[];for(let i=0;i<12;i++)bits.push({x:0,y:(Math.random()-.5)*50,vx:m.vx+(Math.random()-.25)*900,vy:-250-Math.random()*650,a:Math.random()*TAU,w:(Math.random()-.5)*22,r:wet?6+Math.random()*9:14+Math.random()*16});
+  if(b)b.hit=true;lab.hit={t:0,s:HITS[k]||'Ouch!',lost:Math.max(0,Math.round(lost*.09)),x:m.x+20,y:m.y-34,wet,bits};lab.stop=calm?0:.075;shake=16;sfx('hurt');
 }
 function labPress(k){if(lab){lab.press[k]=true}}
 function labDown(e){
@@ -1857,7 +1864,7 @@ function labSwipe(e){
 }
 function labFrame(now,dt){
   const m=lab.m;if(lab.over){lab.over.t+=dt;if(lab.over.t>.7&&!lab.over.shown){lab.over.shown=true;boardShow()}labDraw(now,dt,m.x,m.y);return}
-  lab.acc=Math.min(.12,lab.acc+dt);
+  if(lab.stop>0)lab.stop-=dt;else lab.acc=Math.min(.12,lab.acc+dt);
   while(lab.acc>=T.STEP&&!lab.over){lab.ox=m.x;lab.oy=m.y;if(lab.demo)lab.press=labDemo();stepM(m,lab.press,T.STEP);labTick(T.STEP);lab.press={};lab.acc-=T.STEP;lab.t+=T.STEP}
   if(m.x>Math.min(...lab.rows)-8600)labMore();
   const k=lab.acc/T.STEP,cut=Math.abs((lab.ox??m.x)-m.x)>60;labDraw(now,dt,cut?m.x:lerp(lab.ox??m.x,m.x,k),cut?m.y:lerp(lab.oy??m.y,m.y,k));
@@ -1924,7 +1931,7 @@ function labDraw(now,dt,x,y){
   const m=lab.m,t=now/1000,fast=clamp((m.vx-LT.BASE)/(LT.MAX-LT.BASE),0,1),s0=labZoom();boil=calm?0:Math.floor(t*4.5)%4;rdt=dt;cam.s=s0;
   /* the menu sits on the left, so there the game plays in the room beside it */
   if(lab.demo&&menuOpen==='menu'&&lab.pn--<=0){lab.pn=30;const r=$('menu').firstElementChild.getBoundingClientRect().right/W;lab.pr=r<.72?r:0}
-  const vw=W/s0,vh=H/s0,wantX=x+vw*(lab.demo&&lab.pr?.5-lab.pr-.17:tall()?lerp(.32,.37,fast):lerp(.29,.34,fast));cam.x=Math.abs(cam.x-wantX)>vw*.5?wantX:wantX+(cam.x+(m.wait>0?0:m.vx*dt)-wantX)*Math.exp(-dt*9);
+  const vw=W/s0,vh=H/s0,wantX=x+vw*(lab.demo&&lab.pr?.5-lab.pr-.17:tall()?lerp(.32,.37,fast):lerp(.29,.34,fast));cam.x=Math.abs(cam.x-wantX)>vw*.5?wantX:wantX+(cam.x+(m.wait>0||lab.stop>0?0:m.vx*dt)-wantX)*Math.exp(-dt*9);
   /* the whole field fits on screen, so the camera only drifts */
   lab.cy=lerp(lab.cy,fieldY(x+500)-34+clamp((y-fieldY(x))*.22,-90,90),Math.min(1,dt*3));cam.y=lab.cy+vh*.1;
   shake=Math.max(0,shake-dt*40);const sh=calm?0:shake*(lab.demo?.35:1);
@@ -1939,7 +1946,7 @@ function labDraw(now,dt,x,y){
     const on=q===m.q&&m.on,dy=q.fl&&m.t>q.fl&&m.t<q.fl+1&&!calm?Math.sin((m.t-q.fl)*34)*20*Math.exp(-(m.t-q.fl)*5):on&&m.landT<.3?Math.sin(m.landT*26)*8*Math.exp(-m.landT*10):0,b=blink(q),j=b&&!calm?Math.sin(t*60+q.id)*clamp(5-(q.off-m.t)*2.4,1,5):0;
     if(b===1){seed(q.id*3+1000);box(q.x+j,q.y+dy,q.w,LT.THICK,{c:FAR,w:.7})}else slab(q,q.x+j,q.y+dy)}
   const near=!lab.over&&!m.z&&!m.gb&&m.inv<=0?m.nb?{b:m.nb,s:0}:labAhead(m):null,hot=near&&near.s<=LT.GHOST?near.b:null;
-  for(const b of lab.blocks)if(b.x<x1&&b.x+b.w>x0&&!labGone(b.q,m)){seed(b.id*3+7);const RC=b===hot?BLUE:RED;
+  for(const b of lab.blocks)if(!b.hit&&b.x<x1&&b.x+b.w>x0&&!labGone(b.q,m)){seed(b.id*3+7);const RC=b===hot?BLUE:RED;
     if(b.block==='spike')pen([[b.x,b.y+b.h],[b.x+b.w*.28,b.y],[b.x+b.w*.5,b.y+b.h*.6],[b.x+b.w*.74,b.y+2],[b.x+b.w,b.y+b.h],[b.x,b.y+b.h]],{c:RC,fill:'#fff',w:1.1});
     else if(b.block==='wall'){box(b.x,b.y,b.w,b.h,{c:RC});scrib(b.x+6,b.y+8,b.w-12,b.h-16,{c:RC,w:.7})}
     else{const X=b.x+30,Y=ballY(b,m.t);pen([[X,Math.min(b.y0,b.y1)-20],[X,Math.max(b.y0,b.y1)+20]],{c:FAR,w:.6});for(let i=0;i<8;i++){const a=i*TAU/8+m.t*2;pen([[X+Math.cos(a)*25,Y+Math.sin(a)*25],[X+Math.cos(a)*41,Y+Math.sin(a)*41]],{c:RC,w:.9,wob:.2})}ring(X,Y,25,25,{c:RC,fill:'#fff',w:1.1})}}
@@ -1955,17 +1962,25 @@ function labDraw(now,dt,x,y){
   for(const d of dust){d.t+=dt;d.x+=d.vx*dt;d.y+=d.vy*dt;d.vy+=260*dt;const r=d.r*(1-d.t/.6);if(r>0)el(d.x,d.y,r*.75,r*.75,d.c)}dust=dust.filter(d=>d.t<.6);
   for(let i=0;i<3+Math.round(fast*5);i++){const k=(t*4+i*.23)%1,Y=y-66+(i*23)%64,X=x-40-k*190;seed(670+i*3);pen([[X,Y],[X-50-90*fast,Y]],{w:.55+.35*fast,wob:.3,c:fast>.55?BLUE:INK})}
   const z=m.z,v=Object.assign(lab.v,{x,y,vx:m.vx,vy:z?0:m.vy,on:m.on,ph:m.ph,face:1,landT:m.landT,fall:m.fall,dive:!!z&&z.dir>0,st:'run'});
+  const hit=lab.hit&&lab.hit.t<.9?lab.hit:null;
+  if(hit){if(!(lab.stop>0))hit.t+=dt;const k=clamp(hit.t/.3,0,1);
+    if(k<1){const X=lerp(hit.x,x,.7),P=[];for(let i=0;i<=20;i++){const a=i*TAU/20+.2,R=(i%20%2?58:118+(i%3)*22)*(.8+k*.6);P.push([X+Math.cos(a)*R,hit.y+Math.sin(a)*R])}g.globalAlpha=1-k*k;seed(860);pen(P,{c:RED,fill:'#fff',w:1.9,wob:.5})}
+    for(const q of hit.bits){const a=hit.t,X=hit.x+q.x+q.vx*a,Y=hit.y+q.y+q.vy*a+1500*a*a,A=q.a+q.w*a;g.globalAlpha=clamp(2-a*3.4,0,1);if(hit.wet)el(X,Y,q.r,q.r*1.2,RED);else pen([[X-Math.cos(A)*q.r,Y-Math.sin(A)*q.r],[X+Math.cos(A)*q.r,Y+Math.sin(A)*q.r]],{c:RED,w:1.3,wob:.3})}
+    g.globalAlpha=1}
   const fc=lab.catch;
   if(fc&&fc.t<.8){const c=lab.c,a=clamp(fc.t/.3,0,1),b=clamp((fc.t-.42)/.36,0,1);if(a<1||b>0){const X=b>0?lerp(c.mx,x,b):fc.x,Y=b>0?lerp(c.my,y-34,b)-Math.sin(b*Math.PI)*170:lerp(c.my-420,c.my,a*a);g.save();g.translate(X,Y);g.rotate(b>0?-b*TAU*2:a*2);drawRunner(Object.assign(v,{x:0,y:34,on:false,vy:600}),0,'',t);g.restore()}}
+  else if(hit&&hit.t<.45&&!z&&!calm&&!lab.over){const k=hit.t/.45,e=k*(2-k);g.save();g.translate(x,y-34-Math.sin(k*Math.PI)*62);g.rotate(e*TAU);drawRunner(Object.assign(v,{x:0,y:34,on:false,vy:600}),0,'',t);g.restore()}
   else if(!(m.inv>0&&Math.sin(t*40)>.4)&&!(lab.over&&lab.over.t>.2)){
     if(z){seed(611);for(const o of[-15,0,15])pen([[z.x0+o,z.y0-34],[x+o,y-34]],{w:1.4,wob:.5});g.save();g.translate(x,y-36);g.scale(.72,1.4);g.translate(-x,-(y-36));drawRunner(v,0,'',t);g.restore()}
     else{if(m.gb||m.see>0)g.globalAlpha=.35+(calm?0:.12*Math.sin(t*30));drawRunner(v,0,'',t);g.globalAlpha=1}}
   if(lab.over)labCody(t,dt,x,y,vw,vh);
+  if(hit&&!lab.over){const a=hit.t,z=1/Math.max(s0,.5),B=(calm?1:1+.5*Math.max(0,1-a*9))*z,up=cam.y-H*.6/s0+150*z,Y=Math.max(up,Math.min(y,hit.y+34)-215-a*30);g.globalAlpha=clamp((.9-a)*5,0,1);text(hit.s,x+70*z,Y,42*B,RED);text('-'+hit.lost+' km/h',x+70*z,Y+38*z,25*z,RED);g.globalAlpha=1}
   lab.pops.forEach((q,i)=>{q.t+=dt;g.globalAlpha=clamp(3-q.t*3.4,0,1);text(q.s,x,y-120-q.t*50-(lab.pops.length-1-i)*34,24/Math.max(s0,.5),q.c)});g.globalAlpha=1;lab.pops=lab.pops.filter(q=>q.t<.85);
   g.restore();LW=lw*.72;world=false;if(lab.demo)return;
-  const s=clamp(W/900,.62,1),bw=Math.min(420,W*.6),bx=W/2-bw/2,by=H-32,zz=clamp(m.vx/LT.MAX,0,1)*(bw-10);seed(5);
+  if(hit&&hit.t<.35){g.globalAlpha=1-hit.t/.35;const e=Math.min(W,H)*.045,Z=(n,f)=>{const a=[];for(let i=0;i<=n;i++)a.push(f(i/n,i%2?e:2));pen(a,{c:RED,w:2.4,wob:.6})},nx=Math.round(W/34),ny=Math.round(H/34);seed(880);Z(nx,(u,v)=>[u*W,v]);Z(nx,(u,v)=>[u*W,H-v]);Z(ny,(u,v)=>[v,u*H]);Z(ny,(u,v)=>[W-v,u*H]);g.globalAlpha=1}
+  const KC=hit?RED:INK,s=clamp(W/900,.62,1),bw=Math.min(420,W*.6),bx=W/2-bw/2,by=H-32,zz=clamp(m.vx/LT.MAX,0,1)*(bw-10);seed(5);
   const low=short();if(!low)box(bx,by-10,bw,20);if(!low&&zz>6)scrib(bx+5,by-5,zz,10,{c:m.vx>LT.BASE+20?BLUE:INK});
-  if(low)text(Math.round(m.vx*.09)+' km/h',18,80,24,INK,'left');else text(Math.round(m.vx*.09)+' km/h',W/2,by-46,36*s,INK);text(String(Math.round(m.score)),18,40,46*s,m.combo?BLUE:INK,'left');if(!low){text((lab.hard?'Hard best ':'Best ')+store.get(modeKey('best5'),0),18,40+42*s,22*s,INK,'left');text('Top '+Math.round(m.top*.09),18,40+70*s,22*s,INK,'left');text('Slurps '+lab.c.n,18,40+98*s,22*s,INK,'left')}if(lab.c.mad)text('Angry '+lab.c.mad,18,low?108:40+126*s,22*s,RED,'left');
+  if(low)text(Math.round(m.vx*.09)+' km/h',18,80,24,KC,'left');else text(Math.round(m.vx*.09)+' km/h',W/2,by-46,36*s*(hit?1.25:1),KC);text(String(Math.round(m.score)),18,40,46*s,m.combo?BLUE:INK,'left');if(!low){text((lab.hard?'Hard best ':'Best ')+store.get(modeKey('best5'),0),18,40+42*s,22*s,INK,'left');text('Top '+Math.round(m.top*.09),18,40+70*s,22*s,INK,'left');text('Slurps '+lab.c.n,18,40+98*s,22*s,INK,'left')}if(lab.c.mad)text('Angry '+lab.c.mad,18,low?108:40+126*s,22*s,RED,'left');
   /* the multiplier: bigger as it grows, and it breaks when you get hit */
   {const slim=W-bx-bw<150,mx=slim||low?W-62:bx+bw+Math.min(64,(W-bx-bw)/2),my=low?96:slim?by-150:by-24;lab.grow=Math.max(0,(lab.grow||0)-dt*3);
     if(m.combo)text('x'+multOf(m),mx,my,(38+9*Math.min(m.combo,4)+(calm?0:16*lab.grow))*Math.max(s,.62),BLUE);
