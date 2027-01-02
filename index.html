@@ -1646,7 +1646,7 @@ function tutDraw(t){
   const e=clamp(p/.6,0,1),a=e*e*(3-2*e),y0=Y-d*46*z,y1=y0+d*92*z*a;g.globalAlpha=clamp((1-p)*4,0,1);pen([[W/2,y0],[W/2,y1]],{c:BLUE,w:.9});ring(W/2,y1,R,R,{c:BLUE,fill:PAPER,w:1.6});arrow(W/2+62*z,Y+d*20*z,22*z,0,d,BLUE,1.4);g.globalAlpha=1;
 }
 function labNew(demo,hard){
-  lab={demo,hard,rate:1,tut:null,dir:1,up:1,uy:1,tilt:0,tip:0,flips:0,lastEv:'',turn:null,turnAt:TURN.FIRST,turns:0,want:'',catch:null,pr:0,pn:0,say:{at:0,last:-9},m:labP(),t:0,acc:0,plats:[],blocks:[],cell:new Map(),id:1,R:rng(Math.random()*1e9|0),pops:[],smears:[],ghosts:[],press:{},v:{},cy:0,touch:false,rows:[],fly:[],haz:[],snack:null,toss:null,c:{was:'',did:{},plan:'slurp',left:0,row:0,more:false,munch:0,snackT:0,spot:null,tl:0,spit:0,mad:0,combo:false,fake:false,fo:0,boing:null,side:'behind',to:'behind',k:'idle',t:0,next:4,n:0,past:[],group:-1,high:.5,pace:0,oops:0,bad:0,open:0,fat:0,at:.1,doom:[],warn:0,pass:false,gap:.9,jolt:0}};
+  lab={demo,hard,rate:1,tut:null,dir:1,up:1,uy:1,tilt:0,tip:0,flips:0,lastEv:'',turn:null,turnAt:TURN.FIRST,turns:0,want:'',catch:null,pr:0,pn:0,say:{at:0,last:-9},m:labP(),t:0,acc:0,plats:[],blocks:[],cell:new Map(),id:1,R:rng(Math.random()*1e9|0),pops:[],smears:[],ghosts:[],press:{},v:{},cy:0,touch:false,rows:[],fly:[],haz:[],snack:null,toss:null,c2:null,c:{was:'',did:{},plan:'slurp',left:0,row:0,more:false,munch:0,snackT:0,spot:null,tl:0,spit:0,mad:0,combo:false,fake:false,fo:0,boing:null,side:'behind',to:'behind',k:'idle',t:0,next:4,n:0,past:[],group:-1,high:.5,pace:0,oops:0,bad:0,open:0,fat:0,at:.1,doom:[],warn:0,pass:false,gap:.9,jolt:0}};
   lab.m.q=labPlat(-700,0,1900,'plain');lab.m.t=0;for(let i=0;i<HIGHS;i++)lab.rows.push(i===2||i===3?1420+lab.R()*260:880+lab.R()*700);labMore();
   dust=[];shake=0;cam.s=labZoom();cam.x=lab.m.x;cam.y=0;
   /* behind the menu he already knows every trick */
@@ -1727,6 +1727,11 @@ const GAP={SLOW:-.025,FAST:.09,HIT:.16,FELL:.2,HUNGER:.045,GHOST:.008};
 const HARD={HIT:.28,FELL:.35,SLOW:.38,
   MAD:45,FROM:18, /* he gets angrier every this many seconds, and the nasty stuff starts here */
   COMBO:.4,FAKE:.4,MORE:.13}; /* how often he does two things at once, or pretends, and how much more per anger */
+/* hard mode: this many points and there are two of him */
+/* and a big score keeps making it worse: 0 at HEAT.FROM points, 1 (no mercy) at HEAT.FULL. Everything still has a way out */
+const HEAT={FROM:10000,FULL:35000,FLIPS:2500},labHeat=()=>lab.hard?clamp((lab.m.score-HEAT.FROM)/(HEAT.FULL-HEAT.FROM),0,1):0;
+const turnGap=()=>lab.hard&&lab.m.score>=SPLIT.AT?HEAT.FLIPS:TURN.EVERY;
+const SPLIT={AT:20000,POP:1.15,END:2.5,SIZE:.76,GAP:175};
 const modeKey=(k,h=lab&&lab.hard)=>k+(h?'h':'');
 const SL={GO:1.25,WARN:1.65,FRONT:2.15,EAT:1.15,BURP:.9};
 /* where he wants to be: above climbers, below divers, in front of anyone fast and clean, otherwise behind */
@@ -1750,12 +1755,12 @@ function labPath(from,xEnd,cap=600){
 }
 /* pick what goes. Which side he is on decides what disappears and in what order */
 function labDoom(side){
-  const began=performance.now(),c=lab.c,m=lab.m,R=lab.R,warn=side==='front'?SL.FRONT:SL.WARN,at=m.t+warn,px=m.x+m.vx*warn,x0=m.x-500,x1=px+m.vx*SL.EAT+2300;
+  const began=performance.now(),c=lab.c,m=lab.m,R=lab.R,warn=(side==='front'?SL.FRONT:SL.WARN)*(1-.18*labHeat()),at=m.t+warn,px=m.x+m.vx*warn,x0=m.x-500,x1=px+m.vx*SL.EAT+2300;
   /* already in trouble on your own? Then he waits */
   const xe=Math.min(x1,m.x+m.vx*(warn+SL.EAT+1));if(!labPath(m,xe))return false;
   let g=m.q&&m.q.g!==undefined&&R()<.5?m.q.g:R()*3|0;if(g===c.group)g=(g+1+(R()*2|0))%3;c.group=g;
   const g2=(g+1+(R()*2|0))%3;let list=[];
-  for(const q of lab.plats){if(q.g===undefined||q.off||q.x+q.w<x0||q.x>x1)continue;
+  for(const q of lab.plats){if(q.g===undefined||q.off||q.x+q.w<x0||q.x>x1||!lab.hard&&lab.snack&&lab.snack.q===q)continue;
     const a=clamp((q.x-x0)/(x1-x0),0,1),up=q.lane,dn=HIGHS-1-q.lane;let off=-1;
     if(side==='behind'){if(q.g===g)off=a*.6}
     else if(side==='front'){if(q.x>px+150&&(q.g===g||q.g===g2&&R()<.6))off=(1-clamp((q.x-px)/(x1-px),0,1))*.55}
@@ -1785,33 +1790,41 @@ function labHaz(m,far=.9){if(m.co&&m.co!=='back')return null;
     const p=(-h.len-12-d)/u,q=(12-d)/u,s=Math.max(Math.min(p,q),h.t0-m.t,0);if(s>Math.min(Math.max(p,q),h.t1-m.t)||s>=bs)continue;bs=s;best={h,s}}
   return best;
 }
-const labWay=s=>labPath(lab.m,lab.m.x+lab.m.vx*s);
+/* with two of him, look far enough ahead to clear everything that is already coming, whoever it came from */
+const labWay=s=>{const c=lab.c,m=lab.m;if(lab.c2){for(const h of lab.haz)s=Math.max(s,Math.min(h.t1,h.t0+.9)-m.t);if(c.k==='warn')s=Math.max(s,c.warn-c.t+SL.EAT+1);if(c.k==='eat')s=Math.max(s,SL.EAT-c.t+1)}return labPath(m,m.x+m.vx*s)};
 function labNext(){
   const c=lab.c,m=lab.m,R=lab.R;let k='slurp';
   if(m.t>TR.LICK&&!c.did.lick)k='lick';else if(m.t>TR.FLOP&&!c.did.flop)k='flop';
   else{const w={slurp:.34,lick:m.t>TR.LICK?.36:0,flop:m.t>TR.FLOP?.3:0};if(c.was&&m.t>TR.LICK)w[c.was]*=.35;let r=R()*(w.slurp+w.lick+w.flop);for(k of['slurp','lick','flop'])if((r-=w[k])<=0)break}
   c.was=c.plan=k;c.did[k]=true;
   /* hard mode only: two things at once, and licks that turn out to be a trick */
-  const nasty=p=>!!lab.hard&&m.t>HARD.FROM&&R()<Math.min(.9,p+c.mad*HARD.MORE);c.combo=nasty(HARD.COMBO);c.fake=k==='lick'&&nasty(HARD.FAKE);
+  const nasty=p=>!!lab.hard&&m.t>HARD.FROM&&R()<Math.min(.95,p+c.mad*HARD.MORE+.4*labHeat());c.combo=nasty(HARD.COMBO);c.fake=k==='lick'&&nasty(HARD.FAKE);
   if(k==='slurp'){c.to=c.combo?'behind':labSide();return'go'}
   c.to='behind';if(k==='flop')return'leap';
   c.left=1+(m.t>45&&R()<.6)+(m.t>110&&R()<.6);return c.side==='behind'?'aim':'go';
 }
 /* the row you are on, as a height that follows the field */
 const labRow=m=>(m.z?m.z.q.y:m.y)-34-fieldY(m.x);
-function labLick(until=0){
-  const c=lab.c,m=lab.m,w=lerp(.75,.55,clamp(m.t/220,0,1)),h={id:lab.id++,kind:'lick',off:c.row,x0:m.x+m.vx*w-TR.BACK,v:m.vx+TR.TONGUE,len:9000,hh:24,t0:m.t+w,t1:m.t+w+.85};
-  lab.haz.push(h);if(labWay(Math.max(w+1,until)))return true;lab.haz.pop();return false;
+/* off it goes, from wherever he is. From the front everything is mirrored: the tip is the left end. A tall one stays where it was planted */
+function hazGo(h,m,v){h.out=true;if(h.tall)return;h.x0=h.front?m.x+TR.BACK+h.len:m.x-TR.BACK;h.v=m.vx+(h.front?-v:v)}
+function labLick(until=0,by=0){
+  const c=by?lab.c2:lab.c,m=lab.m,w=lerp(.75,.55,clamp(m.t/220,0,1))*(1-.2*labHeat()),h={id:lab.id++,by,kind:'lick',off:c.row,x0:m.x+m.vx*w-TR.BACK,v:m.vx+TR.TONGUE,len:9000,hh:24,t0:m.t+w,t1:m.t+w+.85};
+  const S=by?c.side:'behind';
+  if(S==='front'){h.front=true;h.x0=m.x+m.vx*w+TR.BACK+h.len;h.v=m.vx-TR.TONGUE}
+  /* from above or below: one big tongue across every row from his side up to yours */
+  if(S==='above'||S==='below'){const far=HIGHS*TALL/2+500,e=c.row+(S==='above'?70:-70),o=S==='above'?-far:far,X=m.x+m.vx*(w+.14);h.tall=S;h.off=(e+o)/2;h.hh=Math.abs(e-o)/2;h.v=0;h.len=56;h.x0=X+28;h.t1=h.t0+.55;c.hx=X}
+  lab.haz.push(h);if(labWay(Math.max(w+1,until)))return true;lab.haz.pop();c.hx=null;return false;
 }
-function labHurl(){
-  const c=lab.c,m=lab.m,R=lab.R,n=3+(m.t>110)+(m.t>180),me=clamp(Math.round((labRow(m)+34)/TALL+(HIGHS-1)/2),0,HIGHS-1),all=[];let was=-1;
+function labHurl(until=0,by=0){
+  const c=lab.c,m=lab.m,R=lab.R,n=by?2+Math.round(2*labHeat()):3+(m.t>110)+(m.t>180),me=clamp(Math.round((labRow(m)+34)/TALL+(HIGHS-1)/2),0,HIGHS-1),all=[];let was=-1;
   for(let i=0;i<n;i++){let L=me;if(i)do L=clamp(me-2+(R()*5|0),0,HIGHS-1);while(L===was);was=L;
-    const w=.95+i*.38;all.push({id:lab.id++,kind:'chunk',off:(L-(HIGHS-1)/2)*TALL-34,x0:m.x+m.vx*w-TR.BACK,v:m.vx+TR.CHUNK,len:96,hh:44,t0:m.t+w,t1:m.t+w+1.8})}
-  for(;all.length>1;all.splice(R()*all.length|0,1)){lab.haz.push(...all);if(labWay(2+n*.38))return true;lab.haz=lab.haz.filter(h=>!all.includes(h))}
+    const w=.95+i*.38;all.push({id:lab.id++,by,kind:'chunk',off:(L-(HIGHS-1)/2)*TALL-34,x0:m.x+m.vx*w-TR.BACK,v:m.vx+TR.CHUNK,len:96,hh:44,t0:m.t+w,t1:m.t+w+1.8})}
+  if(by&&lab.c2.side==='front')for(const h of all){h.front=true;h.x0+=2*TR.BACK+h.len;h.v=m.vx-TR.CHUNK}
+  for(;all.length>1;all.splice(R()*all.length|0,1)){lab.haz.push(...all);if(labWay(Math.max(until,2+n*.38)))return true;lab.haz=lab.haz.filter(h=>!all.includes(h))}
   return false;
 }
 function labFlop(){
-  const c=lab.c,m=lab.m,w=lerp(1.1,.85,clamp((m.t-100)/150,0,1)),tl=m.t+w,X=m.x+m.vx*w+260;
+  const c=lab.c,m=lab.m,w=lerp(1.1,.85,clamp((m.t-100)/150,0,1))*(1-.15*labHeat()),tl=m.t+w,X=m.x+m.vx*w+260;
   for(const o of[0,-150,150]){const off=c.row+o,Y=off+34+fieldY(X),hit=lab.plats.filter(q=>!q.off&&q.g!==undefined&&q.x+q.w>X-330&&q.x<X+330),sm=hit.filter(q=>Math.abs(q.y-Y)<125),fl=hit.filter(q=>Math.abs(q.y-Y)>=125&&Math.abs(q.y-Y)<345);
     if(!sm.length||!fl.length)continue;for(const q of sm)q.off=tl;for(const q of fl)q.fl=tl;
     const h={id:lab.id++,kind:'flop',off,x0:X+250,v:0,len:500,hh:100,t0:tl,t1:tl+.6};lab.haz.push(h);
@@ -1822,15 +1835,41 @@ function labFlop(){
 /* a blue cookie somewhere awkward. Grab it and he stops to eat it */
 function labSnack(dt){
   const c=lab.c,m=lab.m,R=lab.R,s=lab.snack,from=Math.min(lab.sx??m.x,m.x);lab.sx=m.x;c.munch=Math.max(0,c.munch-dt);
-  if(s){if(labGone(s.q,m)||s.x<m.x-1000){lab.snack=null;c.snackT=5+R()*5}
-    else if(s.x>from-46&&s.x<m.x+46&&Math.abs(m.y-34-s.y)<50){lab.snack=null;c.snackT=10+R()*7;c.munch=1.6;c.gap=Math.min(1,c.gap+lerp(.16,.07,clamp(m.t/220,0,1)));lab.toss={t:0,x:s.x,y:s.y};labPop('Snack!',BLUE);sfx('earn')}
+  if(s){if(labGone(s.q,m)||s.x<m.x-1000){lab.snack=null;c.snackT=lab.hard?5+R()*5:2+R()*3}
+    else if(s.x>from-46&&s.x<m.x+46&&Math.abs(m.y-34-s.y)<50){lab.snack=null;c.snackT=lab.hard?10+R()*7:4+R()*4;c.munch=1.6;c.gap=Math.min(1,c.gap+lerp(.16,.07,clamp(m.t/220,0,1)));lab.toss={t:0,x:s.x,y:s.y};labPop('Snack!',BLUE);sfx('earn')}
     return}
   if(lab.tut||m.t<TR.SNACK||(c.snackT-=dt)>0)return;
   const L=(labRow(m)+34)/TALL+(HIGHS-1)/2;let best=null,bs=-1;
   for(const q of lab.plats){if(q.g===undefined||q.off||q.kind==='blue'||lab.blocks.some(b=>b.q===q&&b.block==='ball'))continue;
-    const past=q.stop&&q.x+q.w-q.stop>190,x=past?q.stop+130:q.x+Math.min(q.w*.35,(q.stop??1e9)-q.x-260);if(x<m.x+1900||x>m.x+3300||x<q.x+60)continue;
+    const past=q.stop&&q.x+q.w-q.stop>190,x=past?q.stop+130:q.x+Math.min(q.w*.35,(q.stop??1e9)-q.x-260);/* normal mode picks the spot early, so the marker on the edge (labHint) gives you time to get there */
+    const lead=lab.hard?0:2300;if(x<m.x+1900+lead||x>m.x+3300+lead||x<q.x+60)continue;
     const v=(past?1:0)+(q.lane===0||q.lane===HIGHS-1?.7:0)+(Math.abs(q.lane-L)>1.6?.6:0)+R()*.9;if(v>bs){bs=v;best={q,x,y:q.y-38}}}
   lab.snack=best;if(!best)c.snackT=1;
+}
+/* where the second one goes next: never where the first one is, hardly ever where he just was, and only above or below if that leaves you room */
+function twinSide(){
+  const c=lab.c,d=lab.c2,r=labRow(lab.m),not=[c.side,c.k==='go'?c.to:c.side,d.side],o=['front','above','below','behind'].filter(s=>!not.includes(s)&&!(s==='above'&&r>TALL*.9)&&!(s==='below'&&r<-TALL*.9));
+  return o.length?o[lab.R()*o.length|0]:c.side==='front'?'behind':'front';
+}
+/* the second one. He picks a side of his own and attacks from there: along your row from behind or in front, straight across the rows from
+   above or below. His attacks go through the same check as all the others: W and S alone must get you out of everything at once */
+function twinTick(dt){
+  const d=lab.c2,c=lab.c,m=lab.m,R=lab.R,go=k=>{d.k=k;d.t=0},hot=labHeat(),rest=()=>{d.next=(2.4+R()*1.6)*.9**c.mad*(1-.6*hot);go('idle')};
+  d.t+=dt;d.mad=c.mad;d.gap=c.gap;d.jolt=c.jolt;d.munch=c.munch;d.spit=Math.max(0,d.spit-dt);d.wait-=dt;
+  if(c.k==='turn'){if(d.k!=='turn')go('turn');return}
+  if(d.k==='turn'){d.at=-.9;d.side='front';d.hx=null;go('idle');d.next=2.5}
+  if(c.k==='split')return;
+  const move=then=>{d.to=twinSide();d.then=then;d.hx=null;go('go')};
+  /* he does not wait for the first one to finish, or he would never get a go. He just never has two of his own in the air */
+  const free=['idle','go','warn','eat','burp','lick','hurl','flop'].includes(c.k)&&!lab.haz.some(h=>h.by)&&!lab.catch&&!(m.wait>0),until=c.k==='warn'?c.warn-c.t+SL.EAT+1:c.k==='eat'?SL.EAT-c.t+1:0;
+  if(d.k==='idle'){if(d.t>d.next&&free&&!(c.munch>0)&&!lab.want&&m.score<lab.turnAt)move('act');else if(d.side===c.side&&c.k!=='go'&&d.t>.2){const n=d.next-d.t;move('idle');d.next=Math.max(.8,n)}}
+  else if(d.k==='go'){if(d.t>.45&&d.side!==d.to){d.side=d.to;d.at=-.9;d.y=m.y}if(d.t>.8)go(d.then==='act'?d.side==='above'||d.side==='below'||R()<.55?'aim':'load':'idle')}
+  else if(d.k==='aim'){if(m.on||m.z)d.row=lerp(d.row,labRow(m),Math.min(1,dt*(d.t<.05?99:22)));
+    if(d.t>2.2)rest();else if(d.t>.7&&free&&(m.on||m.z)&&d.wait<=0){d.wait=.08;if(labLick(until,1)){go('lick');sfx('inhale')}}}
+  else if(d.k==='load'){if(d.t>2)rest();else if(d.t>.5&&free&&d.wait<=0){d.wait=.1;if(labHurl(until,1))go('hurl')}}
+  else{const a=lab.haz.filter(h=>h.by);
+    if(d.k==='hurl')for(const h of a)if(!h.out&&m.t>=h.t0){if(!a.some(o=>o.out))sfx('burp');hazGo(h,m,TR.CHUNK);d.spit=.22;shake=Math.max(shake,5);sfx('spit')}
+    if(a.every(h=>m.t>(d.k==='hurl'?h.t0+.6:h.t1+.2)))rest()}
 }
 function labTick(dt){
   const m=lab.m,c=lab.c,R=lab.R;c.t+=dt;if(lab.turn)return;
@@ -1843,25 +1882,32 @@ function labTick(dt){
     /* caught out of the air: he comes up from below for you */
     if(f&&f.t<.05){m.x=f.x;m.y=cam.y+H/cam.s*.4-190;c.side='below';c.pass=false;c.at=-.9}lab.catch=null;lab.over={t:0,s,best:Math.max(b,s),record:!lab.bot&&s>b&&b>0};if(!lab.bot)store.set(K,Math.max(b,s));if(!lab.bot&&s>(store.get(J,null)?.s||0))store.set(J,{s,d:Math.ceil(m.t*1.12)+1,on:lab.touch?'phone':'pc'});sfx('eaten');shake=16;return}
   if(lab.catch){const f=lab.catch;f.t+=dt;if(f.t>.42&&!f.out){f.out=true;shake=8;labPop('Ptooey!',RED);sfx('burp');sfx('spit')}if(f.t>.8)lab.catch=null}
-  const go=k=>{c.k=k;c.t=0},rest=()=>{c.next=(1.5+R()*1.2-Math.min(.7,m.t/200))*.82**c.mad;c.combo=c.fake=false;c.boing=null;go('idle')};
+  const go=k=>{c.k=k;c.t=0},rest=()=>{c.next=(1.5+R()*1.2-Math.min(.7,m.t/200))*.82**c.mad*(lab.c2?lerp(1.35,1,labHeat()):1)*(1-.5*labHeat());c.combo=c.fake=false;c.boing=null;go('idle')};
   if(lab.hard){const A=Math.min(9,Math.floor(m.t/HARD.MAD));if(A>c.mad){c.mad=A;shake=Math.max(shake,8);labPop('Angry '+A+'!',RED);sfx('burp')}}
-  for(const h of lab.haz)if(h.kind==='lick'&&!h.out&&m.t>=h.t0){h.out=true;h.x0=m.x-TR.BACK;h.v=m.vx+TR.TONGUE;sfx('swing')}
+  for(const h of lab.haz)if(h.kind==='lick'&&!h.out&&m.t>=h.t0){hazGo(h,m,TR.TONGUE);if(h.tall)shake=Math.max(shake,9);sfx('swing')}
   /* a lick in the middle of a slurp */
   if(c.combo&&c.plan==='slurp'&&c.k==='warn'&&c.t>.35&&(m.on||m.z)){c.row=labRow(m);if(labLick(c.warn-c.t+SL.EAT+1)||c.t>1){if(c.t<=1)c.combos=(c.combos||0)+1;c.combo=false}}
   c.spit=Math.max(0,c.spit-dt);if(c.k==='idle'&&c.munch>0)c.t=Math.min(c.t,c.next-.4);
   if(c.k==='aim'||c.k==='leap'||c.k==='shadow')c.row=m.on||m.z?lerp(c.row,labRow(m),Math.min(1,dt*(c.t<.05?99:22))):c.row;
   /* time to turn round? Or the bot's owner asked for something */
-  if(c.k==='idle'&&!lab.demo&&!lab.haz.length&&!lab.catch&&!(m.wait>0)&&(lab.want||m.score>=lab.turnAt)){
-    const k=lab.want;lab.want='';if(!k||EVS.includes(k)){labEvent(k);while(lab.turnAt<=m.score)lab.turnAt=lab.turnAt<TURN.EVERY?TURN.EVERY:lab.turnAt+TURN.EVERY;go('turn');sfx('inhale')}
+  if(c.k==='idle'&&lab.hard&&!lab.demo&&!lab.c2&&!lab.haz.length&&!lab.catch&&!(m.wait>0)&&(lab.want==='split'||m.score>=SPLIT.AT)){
+    lab.want='';while(lab.turnAt<=m.score)lab.turnAt=lab.turnAt<TURN.EVERY?TURN.EVERY:lab.turnAt+turnGap();c.side=c.to='behind';c.popped=false;go('split');sfx('inhale')}
+  else if(c.k==='split'){if(!c.popped)c.fat=Math.min(1.5,c.fat+dt*1.6);
+    if(!c.popped&&c.t>SPLIT.POP){c.popped=true;c.fat=.2;shake=26;sfx('burp');sfx('stompdown');
+      lab.c2={side:'behind',k:'idle',t:0,next:2.6,at:c.at,y:c.y,dy:0,sz:1,open:1,fat:.2,row:0,spit:0,wait:0,mad:c.mad,gap:c.gap,jolt:0,munch:0};
+      for(let i=0;i<4;i++)puff(c.mx-40,c.my+(i-1.5)*90,7,RED,460)}
+    if(c.t>SPLIT.END)rest()}
+  else if(c.k==='idle'&&!lab.demo&&!lab.haz.length&&!lab.catch&&!(m.wait>0)&&(lab.want||m.score>=lab.turnAt)){
+    const k=lab.want==='split'?'':lab.want;lab.want='';if(!k||EVS.includes(k)){labEvent(k);while(lab.turnAt<=m.score)lab.turnAt=lab.turnAt<TURN.EVERY?TURN.EVERY:lab.turnAt+turnGap();go('turn');sfx('inhale')}
     else{c.plan=k;c.did[k]=true;c.to='behind';c.left=1;c.combo=c.fake=false;go(k==='flop'?'leap':k==='slurp'||c.side!=='behind'?'go':k==='lick'?'aim':'load')}}
   else if(c.k==='turn'){if(c.t>TURN.WARN&&m.on&&!m.q.off&&!m.nb&&!m.gb&&!m.nh)labTurnGo(m)}
   else if(c.k==='idle'&&c.t>c.next)go(labNext())
   else if(c.k==='go'&&c.plan!=='slurp'){if(c.t>.5)c.side=c.to;if(c.t>.85)go(c.plan==='lick'?'aim':'load')}
   else if(c.k==='aim'){const w=c.again?.3:.75;if(c.t>w+.6){c.again=false;rest()}else if(c.fake&&c.t>w){c.fake=false;c.fo=c.row;c.fakes=(c.fakes||0)+1;go('fake');sfx('inhale')}else if(c.t>w&&(m.on||m.z)&&labLick()){go('lick');sfx('inhale')}}
   else if(c.k==='fake'){if(c.t>.5){c.again=true;go('aim')}}
-  else if(c.k==='lick'){const h=lab.haz.find(h=>h.kind==='lick');if(h&&!h.out&&m.t>=h.t0){h.out=true;h.x0=m.x-TR.BACK;h.v=m.vx+TR.TONGUE;sfx('swing')}if(!h||m.t>h.t1+.2){if(--c.left>0){c.again=true;go('aim')}else{c.again=false;rest()}}}
+  else if(c.k==='lick'){const h=lab.haz.find(h=>h.kind==='lick'&&!h.by);if(h&&!h.out&&m.t>=h.t0){h.out=true;h.x0=m.x-TR.BACK;h.v=m.vx+TR.TONGUE;sfx('swing')}if(!h||m.t>h.t1+.2){if(--c.left>0){c.again=true;go('aim')}else{c.again=false;rest()}}}
   else if(c.k==='load'){if(labHurl()){go('hurl');if(lab.hard&&m.t>HARD.FROM&&R()<HARD.COMBO+c.mad*HARD.MORE){c.row=labRow(m);if(labLick(3.2))c.combos=(c.combos||0)+1}}else if(c.t>.8)rest()}
-  else if(c.k==='hurl'){const a=lab.haz.filter(h=>h.kind==='chunk');for(const h of a)if(!h.out&&m.t>=h.t0){if(!a.some(o=>o.out))sfx('burp');h.out=true;h.x0=m.x-TR.BACK;h.v=m.vx+TR.CHUNK;c.spit=.22;shake=Math.max(shake,5);sfx('spit')}if(a.every(h=>m.t>h.t0+.6))rest()}
+  else if(c.k==='hurl'){const a=lab.haz.filter(h=>h.kind==='chunk'&&!h.by);for(const h of a)if(!h.out&&m.t>=h.t0){if(!a.some(o=>o.out))sfx('burp');h.out=true;h.x0=m.x-TR.BACK;h.v=m.vx+TR.CHUNK;c.spit=.22;shake=Math.max(shake,5);sfx('spit')}if(a.every(h=>m.t>h.t0+.6))rest()}
   else if(c.k==='leap'){if(c.t>.55)go('shadow')}
   else if(c.k==='shadow'){if(c.t>1.6)c.at=-.9,c.side='behind',rest();else if(c.t>.9&&labFlop()){go('flop');sfx('inhale')}}
   else if(c.k==='flop'){const h=lab.haz.find(h=>h.kind==='flop'&&!h.out);if(h&&!h.out&&m.t>=h.t0){h.out=true;shake=26;lab.flat={x:c.spot.x,off:c.spot.off,t:m.t};sfx('stompdown');for(const q of c.spot.sm)lab.fly.push({q,t:0,drop:true});for(let i=-2;i<3;i++)puff(c.spot.x+i*110,hazY(h,c.spot.x)+90,6,INK,420)}
@@ -1873,6 +1919,7 @@ function labTick(dt){
   else if(c.k==='eat'&&c.t>SL.EAT){go('burp');c.n++;c.fat=Math.min(c.fat,1.2);c.more=m.t>TR.BURP&&(!c.did.hurl||R()<.75);if(!c.more)sfx('burp');c.pass=c.side==='front';
     if(c.pass&&m.falls===c.falls){m.boost=1.6;m.vx=LT.MAX*1.18;labPop('See ya!',BLUE);sfx('boost')}}
   else if(c.k==='burp'&&c.t>SL.BURP){if(c.pass){c.side='behind';c.pass=false}c.doom=[];if(c.more){c.more=false;c.did.hurl=true;c.plan='hurl';c.to='behind';go(c.side==='behind'?'load':'go')}else rest()}
+  if(lab.c2)twinTick(dt);
   if(lab.haz.length){lab.haz=lab.haz.filter(h=>m.t<h.t1+.25);if(!lab.haz.length)m.sk=[]}
   for(const q of c.doom)if(!q.flown&&labGone(q,m)){q.flown=true;lab.fly.push({q,t:0,b:lab.blocks.find(b=>b.q===q&&b.block!=='ball')})}
 }
@@ -2048,7 +2095,7 @@ function labPress(k){if(lab&&!lab.pause){if(lab.tut)tutPress(k);else lab.press[k
 function labDown(e){
   const c=e.code;if(c.startsWith('Arrow')||c==='Space')e.preventDefault();if(e.repeat)return;
   if(lab.tut){wake();if(c==='Escape'){tutSkip();return}}
-  if(c==='KeyP'||c==='Escape'&&!lab.over||c==='Space'&&lab.pause&&!lab.pause.left){labPause();return}if(c==='Escape'){toMenu();return}if(c==='KeyR'){labStart();return}if(c==='KeyM'){$('mute').click();return}if(lab.co&&lab.co.watch){const k={Digit1:'lick',Digit2:'fake',Digit3:'trail',Digit4:'wall'}[c];if(k){lab.co.want=k;lab.c.next=Math.min(lab.c.next,.6)}if(k||!lab.over)return}if(lab.bot){const k={Digit1:'lick',Digit2:'hurl',Digit3:'flop',Digit4:'slurp',Digit5:'turn',Digit6:lab.hard&&'flip',Digit7:lab.hard&&'tilt'}[c];if(k)lab.want=k;if(k||!lab.over)return}
+  if(c==='KeyP'||c==='Escape'&&!lab.over||c==='Space'&&lab.pause&&!lab.pause.left){labPause();return}if(c==='Escape'){toMenu();return}if(c==='KeyR'){labStart();return}if(c==='KeyM'){$('mute').click();return}if(lab.co&&lab.co.watch){const k={Digit1:'lick',Digit2:'fake',Digit3:'trail',Digit4:'wall'}[c];if(k){lab.co.want=k;lab.c.next=Math.min(lab.c.next,.6)}if(k||!lab.over)return}if(lab.bot){const k={Digit1:'lick',Digit2:'hurl',Digit3:'flop',Digit4:'slurp',Digit5:'turn',Digit6:lab.hard&&'flip',Digit7:lab.hard&&'tilt',Digit8:lab.hard&&!lab.c2&&'split'}[c];if(k)lab.want=k;if(k||!lab.over)return}
   lab.touch=thumbs=false;if(lab.over){if(lab.over.t>.7)labStart();return}if(c==='KeyW'||c==='ArrowUp')labPress('up');if(c==='KeyS'||c==='ArrowDown')labPress('down');if(c==='Space')labPress('leap');
 }
 /* thumbs: anywhere on the screen, swipe up or down to zip, tap to go through. A swipe counts as soon as the thumb moves. A tap counts
@@ -2079,15 +2126,18 @@ function labFrame(now,dt){
   const k=lab.acc/T.STEP,cut=Math.abs((lab.ox??m.x)-m.x)>60;labDraw(now,dt,cut?m.x:lerp(lab.ox??m.x,m.x,k),cut?m.y:lerp(lab.oy??m.y,m.y,k));
 }
 /* his head, leaning in from whichever side he is on, mouth toward you. c.at is how far in he is */
-function labCody(t,dt,x,y,vw,vh){
-  const c=lab.c,m=lab.m,K=c.k,hid=lab.flat&&m.t-lab.flat.t<(K==='load'?.5:.85)||K==='turn'&&(c.ev!=='turn'||!(lab.turn&&lab.turn.fell))||K==='go'&&c.t<.5||K==='leap'||K==='shadow'||K==='flop',to=hid?-.9:K==='aim'||K==='load'||K==='fake'?.6:K==='lick'||K==='hurl'?.72:K==='idle'?.12+.62*(1-c.gap):K==='go'?.45:K==='warn'?.75:K==='eat'?1:.55;
+function labCody(t,dt,x,y,vw,vh,c=lab.c){
+  const two=c===lab.c2,m=lab.m,K=c.k,hid=!two&&lab.flat&&m.t-lab.flat.t<(K==='load'?.5:.85)||K==='turn'&&(c.ev!=='turn'||!(lab.turn&&lab.turn.fell))||K==='go'&&c.t<.5||K==='leap'||K==='shadow'||K==='flop',to=hid?-.9:two&&lab.c.k==='split'?1:K==='aim'||K==='load'||K==='fake'?.6:K==='lick'||K==='hurl'?.72:K==='idle'?.12+.62*(1-c.gap):K==='go'?.45:K==='warn'?.75:K==='eat'||K==='split'?1:.55;
   c.at=lerp(c.at,to,Math.min(1,dt*(hid?11:7)));c.open=lerp(c.open,K==='eat'||K==='turn'&&c.ev==='turn'&&lab.turn&&lab.turn.fell?1:K==='warn'?.35+.2*Math.sin(c.t*9):K==='burp'&&c.t<.5&&!c.more?.5:K==='lick'?.45:c.spit>0?.9:c.munch>0&&c.munch<1.2?.2+.2*Math.sin(t*22):0,Math.min(1,dt*12));if((K==='burp'&&c.more)||K==='load'||c.plan==='hurl'&&K==='go')c.fat=Math.max(c.fat,.9);else if(K!=='eat')c.fat=Math.max(0,c.fat-dt*(K==='burp'?1.3:.4));
-  const near=upright()?CLOSE.CODY:1,S=1.3*near*(1+c.fat*.28),rot={behind:-1.15,front:1.2,above:0,below:Math.PI}[lab.catch?"below":c.side],left=cam.x-vw*(.5-(c.side==="behind"?lab.pr:0)),top=cam.y-vh*.6,d=(-70+(c.at+c.jolt*.55)*(c.side==='front'?95:150))*near;
+  const near=upright()?CLOSE.CODY:1,S=1.3*near*(1+c.fat*.28)*(c.sz=lerp(c.sz??1,lab.c2?SPLIT.SIZE:1,Math.min(1,dt*9))),rot={behind:-1.15,front:1.2,above:0,below:Math.PI}[lab.catch&&!two?"below":c.side],left=cam.x-vw*(.5-(c.side==="behind"?lab.pr:0)),top=cam.y-vh*.6,d=(-70+(c.at+c.jolt*.55)*(c.side==='front'?95:150))*near;
   c.y=lerp(c.y??y,y,Math.min(1,dt*2.5));let X,Y;
-  if(c.side==='behind'){X=left+d;Y=c.y-60}else if(c.side==='front'){X=left+vw-d;Y=c.y-60}else{X=x+vw*.13;Y=c.side==='above'?top+d-20:top+vh-d+20}
+  /* two of him: one high, one low. When the first one wanders off, the other takes the middle */
+  {const o=lab.c,both=lab.c2&&o.side==='behind'&&lab.c2.side==='behind'&&!['leap','shadow','flop','turn'].includes(o.k)&&!lab.catch;c.dy=lerp(c.dy??0,both?(two?1:-1)*SPLIT.GAP*near:0,Math.min(1,dt*5))}
+  if(c.side==='behind'){X=left+d;Y=c.y-60+c.dy}else if(c.side==='front'){X=left+vw-d;Y=c.y-60}else{c.px=c.hx?Math.min(c.hx,left+vw-130)-x:lerp(c.px??vw*.13,vw*.13,Math.min(1,dt*6));X=x+(two?c.px:vw*.13);Y=c.side==='above'?top+d-20:top+vh-d+20}
   if(c.pass){const u=clamp(c.t/.55,0,1);X=lerp(left+vw-d,left-260,u*u*(3-2*u))}
-  const f=lab.catch;if(f){const up=f.t<.2?f.t/.2:f.t>.6?Math.max(0,1-(f.t-.6)/.2):1;X=f.x;Y=cam.y+vh*.4+lerp(330,20,up*(2-up));c.open=f.t<.3?1:f.t<.42?0:f.t<.56?.8:.1}
-  const ov=lab.over;if(ov){const u=clamp(ov.t/.22,0,1);X=lerp(X,x,u*u);Y=lerp(Y,y-60,u*u);c.open=ov.t<.26?1:Math.max(0,c.open-dt*9)}
+  const f=two?null:lab.catch;if(f){const up=f.t<.2?f.t/.2:f.t>.6?Math.max(0,1-(f.t-.6)/.2):1;X=f.x;Y=cam.y+vh*.4+lerp(330,20,up*(2-up));c.open=f.t<.3?1:f.t<.42?0:f.t<.56?.8:.1}
+  const ov=lab.over;if(ov){const u=clamp(ov.t/.22,0,1);X=lerp(X,x+(two?(c.side==='front'?230:-230)*near:0),u*u);Y=lerp(Y,y-60+(two?150*near:0),u*u);c.open=ov.t<.26?1:Math.max(0,c.open-dt*9)}
+  if(K==='split'&&!c.popped&&!calm){X+=(Math.random()-.5)*22*c.t;Y+=(Math.random()-.5)*22*c.t}
   if(K==='eat'||K==='burp'){X+=(Math.random()-.5)*(calm?0:7);Y+=(Math.random()-.5)*(calm?0:7)}
   const cs=Math.cos(rot),sn=Math.sin(rot),jaw=c.open*105,my=66+jaw*.5;c.mx=X-sn*my*S;c.my=Y+cs*my*S;
   g.save();g.translate(X,Y);g.rotate(rot);g.scale(S,S);g.translate(0,490);seed(760);const l=(a,o={})=>pen(a,{curve:1,w:1.25,wob:1.3,hand:0,...o});
@@ -2095,6 +2145,8 @@ function labCody(t,dt,x,y,vw,vh){
   /* his eyes never leave you */
   const ex=x-X,ey=y-40-Y,e=Math.hypot(ex,ey)||1,lx=(ex*cs+ey*sn)/e*26,ly=(-ex*sn+ey*cs)/e*30;for(const[a,b]of[[-63,-504],[66,-496]])el(a+lx,b+ly,15,14,INK);
   if(c.open<.12){l(CP.mouth,{curve:0});l(CP.ch1,{w:.75});l(CP.ch2,{w:.75})}else{ring(-6,-424+jaw*.5,34+c.open*70,18+c.open*68,{fill:HOLE});l(CP.ch2.map(([a,b])=>[a,b+jaw+4]),{w:.75})}
+  /* the crack */
+  if(K==='split'&&!c.popped){const P=[],n=Math.ceil(clamp(c.t/SPLIT.POP,0,1)*9);for(let i=0;i<=n;i++)P.push([(i%2?22:-22)*(i?1:0),-655+i*36]);pen(P,{c:RED,w:2.2,wob:.6})}
   g.restore();
   /* the pull */
 
@@ -2155,21 +2207,33 @@ function labBelly(t){
   const in_=clamp(k/.045,0,1),j=calm?0:Math.exp(-k*9)*Math.cos(k*42)*.13,peel=clamp((k-.36)/.26,0,1),e=peel*peel,sy=lerp(1.08,.36,in_)+j+.3*e,sx=lerp(.96,1.45,in_)-j*.9-.22*e,drop=Math.max(0,k-.6);
   labStar(sxx-60*e,Y+lerp(0,-50,Math.sin(peel*Math.PI))+4200*drop*drop,{rot:-.6*e-2.2*drop,sx,sy,arm:lerp(.25,.8,e),leg:lerp(1.1,.6,e),flap:peel>0?flap*.8:0,rip:3-Math.round(2*peel),shut:k>.17&&k<.3});return{x:sxx,y:Y};
 }
+/* the tongue that comes straight down, or up. 0: he is picking, 1: here it comes, 2: there it is */
+function labTall(h,t,st,C=RED){
+  const d=lab.c2,m=lab.m,up=h.tall==='above'?1:-1,X=h.x0-28,end=h.off+up*h.hh+fieldY(X),edge=cam.y+(up>0?-H*.62:H*.42)/cam.s;
+  if(st<2){if(st&&!calm&&Math.sin(m.t*34)<-.5)return;const o=st?[-34,34]:[0];
+    for(const s of o)for(let Y=edge,i=0;(end-Y)*up>20&&i<40;Y+=up*80,i++){seed(730+i);pen([[X+s,Y],[X+s,Y+up*(st?48:26)]],{c:C,w:st?1.3:.7,wob:.4})}
+    seed(729);pen([[X-64,end],[X+64,end]],{c:C,w:st?1.8:.8});if(st)arrow(X,end-up*46,24,0,up,C,1.3);return}
+  const k=clamp((m.t-h.t0)/.07,0,1)*(1-clamp((m.t-h.t1)/.2,0,1)),mx=d?.mx??X,my=d?.my??edge,Y1=lerp(my,end-up*20,k);if((Y1-my)*up<60)return;
+  const n=8,a=[],b=[];for(let i=0;i<=n;i++){const q=i/n,Y=lerp(my,Y1,q),e=clamp(q*2.4,0,1),x=lerp(mx,X,e*e*(3-2*e))+(calm?0:Math.sin(Y*.013-t*30)*4),w=i===n?24:i?32:22;a.push([x-w,Y]);b.unshift([x+w,Y])}
+  seed(712);pen([...a,[X,Y1+up*22],...b],{close:1,curve:1,c:C,fill:PAPER,w:1.4,wob:.6});seed(713);pen(a.map(([p,q],i)=>[(p+b[n-i][0])/2,q]),{c:C,w:.6,curve:1});
+  if(m.t<h.t0+.22)for(const s of[-1,1]){seed(716+s);pen([[X+s*50,end-up*10],[X+s*95,end-up*50]],{c:C,w:1.3})}
+}
 function labTricks(t,dt,x,y,x0,x1){
   const c=lab.c,m=lab.m,Z=!lab.over&&!m.z?m.nh?{h:m.nh,s:0}:labHaz(m,.3):null,hot=Z&&Z.s<=LT.GHOST?Z.h:null;
-  if(c.k==='aim')labDash(c.row,x0,x1,t,false);
+  if(c.k==='aim')labDash(c.row,x0,x1,t,false);{const d=lab.c2;if(d&&d.k==='aim'){if(d.side==='above'||d.side==='below')labTall({tall:d.side,x0:x+m.vx*.6+28,off:d.row+(d.side==='above'?70:-70),hh:0},t,0);else labDash(d.row,x0,x1,t,false)}}
   /* a fake line wobbles. A real one never does */
   if(c.k==='fake')for(let X=Math.floor(x0/110)*110;X<x1;X+=110){const w=calm?8:22,Y=c.fo+fieldY(X);seed(700+X/110%9);pen([[X,Y+w*Math.sin(X+t*30)],[X+30,Y-w*Math.sin(X+t*30)],[X+60,Y+w*Math.sin(X+t*30)]],{c:RED,w:1})}
   for(const h of lab.haz){const C=h===hot?BLUE:RED,X=hazX(h,m.t);
+    if(h.tall){if(X>x0&&X<x1+200)labTall(h,t,m.t<h.t0?1:2,C);continue}
     if(h.kind==='lick'){
       if(m.t<h.t0){if(calm||Math.sin(m.t*34)>-.5)labDash(h.off,x0,x1,t,true);continue}
-      const mx=c.mx??x0,back=clamp((m.t-h.t1)/.2,0,1),tip=lerp(Math.min(X,x1+200),mx,back),n=9,a=[],b=[];if(tip<mx+120)continue;
-      for(let i=0;i<=n;i++){const px=lerp(mx,tip-20,i/n),k=clamp((px-mx)/260,0,1),Y=lerp(c.my??y,hazY(h,px),k*k*(3-2*k))+(calm?0:Math.sin(px*.012-t*30)*5),w=i===n?17:i===0?17:23;a.push([px,Y-w]);b.unshift([px,Y+w])}
-      seed(710);pen([...a,[tip+10,hazY(h,tip)],...b],{close:1,curve:1,c:C,fill:PAPER,w:1.3,wob:.6});seed(711);pen(a.map(([p,q],i)=>[p,(q+b[n-i][1])/2]),{c:C,w:.6,curve:1})}
+      const c=h.by&&lab.c2||lab.c,mx=c.mx??x0,back=clamp((m.t-h.t1)/.2,0,1),E=h.front?-1:1,tip=lerp(h.front?Math.max(X-h.len,x0-200):Math.min(X,x1+200),mx,back),n=9,a=[],b=[];if((tip-mx)*E<120)continue;
+      for(let i=0;i<=n;i++){const px=lerp(mx,tip-20*E,i/n),k=clamp((px-mx)*E/260,0,1),Y=lerp(c.my??y,hazY(h,px),k*k*(3-2*k))+(calm?0:Math.sin(px*.012-t*30)*5),w=i===n?17:i===0?17:23;a.push([px,Y-w]);b.unshift([px,Y+w])}
+      seed(710);pen([...a,[tip+10*E,hazY(h,tip)],...b],{close:1,curve:1,c:C,fill:PAPER,w:1.3,wob:.6});seed(711);pen(a.map(([p,q],i)=>[p,(q+b[n-i][1])/2]),{c:C,w:.6,curve:1})}
     else if(h.kind==='chunk'){
       if(m.t<h.t0+.2&&(calm||Math.sin(m.t*26+h.id)>-.6))for(const o of[-48,48])labDash(h.off+o,x0,x1,t,true);if(m.t<h.t0)continue;
       const px=X-48,py=hazY(h,px);if(px>x1||px<x0-60)continue;g.save();g.translate(px,py);g.rotate(calm?0:t*7+h.id);seed(h.id*3+5);box(-48,-15,96,30,{c:C});pen([[-30,-15],[-18,-44],[-4,-15]],{c:C,w:1,fill:PAPER});pen([[10,15],[22,42],[34,15]],{c:C,w:1,fill:PAPER});g.restore();
-      for(const o of[-22,4,26]){seed(h.id+o+60);pen([[px-70,py+o],[px-170,py+o]],{c:C,w:.7,wob:.4})}}
+      for(const o of[-22,4,26]){seed(h.id+o+60);const E=h.front?-1:1;pen([[px-70*E,py+o],[px-170*E,py+o]],{c:C,w:.7,wob:.4})}}
   }
   /* his shadow */
   if(c.k==='shadow'||c.k==='flop'&&m.t<c.tl){const lock=c.k==='flop',X=lock?c.spot.x:x+m.vx*1+260,off=lock?c.spot.off:c.row,Y=off+34+fieldY(X),k=lock?1:clamp(c.t/.9,.25,1);seed(720);ring(X,Y,270*k,70*k,{c:RED,w:lock?1.5:.9});if(lock){scrib(X-190,Y-34,380,68,{c:RED,w:.8});for(const o of[-90,0,90])arrow(X+o,Y-150+(calm?0:16*Math.sin(t*16)),26,0,1,RED,1.3)}}
@@ -2177,11 +2241,19 @@ function labTricks(t,dt,x,y,x0,x1){
   const f=lab.toss;if(f){f.t+=dt;const k=clamp(f.t/.4,0,1),X=lerp(f.x,c.mx??x0,k),Y=lerp(f.y,c.my??y,k)-Math.sin(k*Math.PI)*130;seed(731);ring(X,Y,22,22,{c:BLUE,fill:PAPER,w:1.1});el(X-6,Y-5,4,4,BLUE);el(X+7,Y+4,4,4,BLUE);if(k>=1){lab.toss=null;c.fat=Math.min(1.2,c.fat+.3);sfx('bubble')}}
 }
 /* red arrows on the edge: what is coming on each platform, growing as it gets near. The fat one is where he will flop */
+/* normal mode: a cookie on the edge of the screen, on the row where the next one is coming. It grows as it gets near */
+function labHint(vw,s0){
+  const s=lab.snack,m=lab.m;if(!s||lab.hard||labGone(s.q,m))return;const edge=cam.x+vw/2,far=s.x-edge;if(far<0)return;
+  const e=lab.dir,k=1-clamp(far/3800,0,1),r=(W<600?15+8*k:19+9*k)*(calm?1:1+.07*Math.sin(m.t*9)),wy=s.y-fieldY(s.x)+fieldY(edge),Y=clamp(H*.6+(wy-cam.y)*s0,70,H-40),X=e>0?W-62:62;
+  coCookie(X,Y,r,BLUE);seed(745);arrow(X+e*(r+20),Y,13,e,0,BLUE,1.3);
+}
 function labEdge(vw,s0,uy,x){
   const m=lab.m,c=lab.c,e=lab.dir,T0=Math.tan(lab.tilt),C=Math.cos(lab.tilt),S=Math.sin(lab.tilt),reach=m.vx*CLOSE.SOON,edge=cam.x+vw/2;
   const mark=(wy,r,a,id)=>{const q=H*.1+(wy-cam.y)*s0,Y=H/2+uy*(C*q-T0*(W*.64-S*q)),X=e>0?W-15:15;if(Y<60||Y>H-60)return;
     g.globalAlpha=a;seed(id);pen([[X+e*r*.5,Y-r],[X-e*r*.8,Y],[X+e*r*.5,Y+r],[X+e*r*.5,Y-r]],{c:RED,fill:PAPER,w:1.4})};
   for(const b of lab.blocks){const far=b.x-edge;if(far<0||far>reach||b.hit||labGone(b.q,m))continue;const k=1-far/reach;mark(b.block==='ball'?ballY(b,m.t+Math.max(0,(b.x-x)/m.vx)):b.y+b.h/2,8+6*k,.4+.6*k,b.id*3+9)}
+  /* a tall tongue just out of view: every row it is going to cover */
+  for(const h of lab.haz)if(h.tall&&m.t<h.t1&&h.x0-60>edge)for(let L=0;L<HIGHS;L++){const o=(L-(HIGHS-1)/2)*TALL-34;if(Math.abs(o-h.off)<h.hh+22)mark(o+fieldY(h.x0),17+(calm?0:3*Math.sin(m.t*16)),1,740+L)}
   if(c.k==='flop'&&m.t<c.tl&&c.spot&&c.spot.x-200>edge)mark(c.spot.off+fieldY(c.spot.x),24+(calm?0:4*Math.sin(m.t*16)),1,721);
   g.globalAlpha=1;
 }
@@ -2201,7 +2273,7 @@ function labDraw(now,dt,x,y){
   g.save();g.translate(W/2,H/2);g.scale(lab.dir,uy);g.translate(-W/2,-H/2);backdrop({lv:1});g.restore();
   g.save();g.translate(W/2+(Math.random()-.5)*sh,H/2+(Math.random()-.5)*sh);g.scale(lab.dir,uy);if(lab.tilt){g.translate(-W*.14,0);g.rotate(-lab.tilt);g.translate(W*.14,0)}g.translate(0,H*.1);g.scale(s0,s0);over180=uy<0;g.translate(-cam.x,-cam.y);LW=lw/s0;world=true;mirror=lab.dir<0;
   const pad=80+Math.abs(lab.tilt)*vh*.6,x0=cam.x-vw/2-pad,x1=cam.x+vw/2+pad;
-  if(!lab.over)labCody(t,dt,x,y,vw,vh);labBall(vw);
+  if(!lab.over){if(lab.c2)labCody(t,dt,x,y,vw,vh,lab.c2);labCody(t,dt,x,y,vw,vh)}labBall(vw);
   const slab=(q,X,Y)=>{seed(q.id*3+1000);if(q.kind==='blue'||q.fl&&m.t<q.fl+1){box(X,Y,q.w,LT.THICK,{c:BLUE});for(let a=40;a<q.w-20;a+=90)pen([[X+a-7,Y+6],[X+a+6,Y+13],[X+a-7,Y+20]],{c:BLUE,w:.8,wob:.15})}else box(X,Y,q.w,LT.THICK)};
   /* doomed ones blink, quicker and shakier as the slurp gets close */
   const blink=q=>{if(!q.off)return 0;const k=q.off-m.t;return k>0&&Math.sin((2.4-k)*(2.4-k)*9)>.1?1:2};
@@ -2239,12 +2311,12 @@ function labDraw(now,dt,x,y){
   else if(!(m.inv>0&&Math.sin(t*40)>.4)&&!(lab.over&&lab.over.t>.2)){
     if(z){seed(611);for(const o of[-15,0,15])pen([[z.x0+o,z.y0-34],[x+o,y-34]],{w:1.4,wob:.5});g.save();g.translate(x,y-36);g.scale(.72,1.4);g.translate(-x,-(y-36));drawRunner(v,0,'',t);g.restore()}
     else{if(m.gb||m.see>0)g.globalAlpha=.35+(calm?0:.12*Math.sin(t*30));drawRunner(v,0,'',t);g.globalAlpha=1}}
-  if(lab.over)labCody(t,dt,x,y,vw,vh);
+  if(lab.over){if(lab.c2)labCody(t,dt,x,y,vw,vh,lab.c2);labCody(t,dt,x,y,vw,vh)}
   if(hit&&!lab.over){const a=hit.t,z=1/Math.max(s0,.5),B=(calm?1:1+.5*Math.max(0,1-a*9))*z,up=cam.y-H*.6/s0+150*z,F=lab.up<0?-1:1,Y=F<0?Math.min(cam.y+H*.4/s0-150*z,Math.max(y,hit.y+34)+150+a*30):Math.max(up,Math.min(y,hit.y+34)-215-a*30);g.globalAlpha=clamp((.9-a)*5,0,1);text(hit.s,x+70*z,Y,42*B,RED);text('-'+hit.lost+' mph',x+70*z,Y+F*38*z,25*z,RED);g.globalAlpha=1}
   lab.pops.forEach((q,i)=>{q.t+=dt;g.globalAlpha=clamp(3-q.t*3.4,0,1);text(q.s,x,y-128-q.t*50-(lab.pops.length-1-i)*34,24/Math.max(s0,.5),q.c)});g.globalAlpha=1;lab.pops=lab.pops.filter(q=>q.t<.85);
   if(lab.tut)tutRing();
   g.restore();LW=lw*.72;world=false;mirror=over180=false;if(lab.demo)return;if(lab.tut){tutDraw(t);return}
-  if(upright()&&!lab.over&&!(u&&!u.done))labEdge(vw,s0,uy,x);
+  if(upright()&&!lab.over&&!(u&&!u.done))labEdge(vw,s0,uy,x);if(!lab.over&&!u)labHint(vw,s0);
   if(hit&&hit.t<.35){g.globalAlpha=1-hit.t/.35;const e=Math.min(W,H)*.045,Z=(n,f)=>{const a=[];for(let i=0;i<=n;i++)a.push(f(i/n,i%2?e:2));pen(a,{c:RED,w:2.4,wob:.6})},nx=Math.round(W/34),ny=Math.round(H/34);seed(880);Z(nx,(u,v)=>[u*W,v]);Z(nx,(u,v)=>[u*W,H-v]);Z(ny,(u,v)=>[v,u*H]);Z(ny,(u,v)=>[W-v,u*H]);g.globalAlpha=1}
   const KC=hit?RED:INK,s=clamp(W/900,.62,1),bw=Math.min(420,W*.6),bx=W/2-bw/2,by=H-32,zz=clamp(m.vx/LT.MAX,0,1)*(bw-10);seed(5);
   const low=short();if(!low)box(bx,by-10,bw,20);if(!low&&zz>6)scrib(bx+5,by-5,zz,10,{c:m.vx>LT.BASE+20?BLUE:INK});
@@ -2254,14 +2326,16 @@ function labDraw(now,dt,x,y){
     if(m.combo)text('x'+multOf(m),mx,my,(38+9*Math.min(m.combo,4)+(calm?0:16*lab.grow))*Math.max(s,.62),BLUE);
     const q=lab.shat;if(q){q.t+=dt;const k=q.t/.7;if(k>=1)lab.shat=null;else if(!m.combo){g.globalAlpha=1-k;text(q.s,mx,my+k*26,50*Math.max(s,.62),RED);for(let i=0;i<9;i++){const a=i*TAU/9+.3,D=(18+80*k),X=mx+Math.cos(a)*D,Y=my+Math.sin(a)*D+90*k*k;seed(820+i*3);pen([[X,Y],[X+Math.cos(a+1+k*4)*13,Y+Math.sin(a+1+k*4)*13]],{c:RED,w:1})}g.globalAlpha=1}}}
   /* the gap: him on the left, you on the right */
-  {const c=lab.c,w=Math.min(300,W*.42),x1=W/2+w/2,gy=low?28:by-98,dire=lab.hard&&c.gap<=HARD.FELL,near=c.gap<.34||dire,hx=x1-26-(w-26)*clamp(c.gap,0,1);if(lab.dir<0){g.save();g.translate(W,0);g.scale(-1,1)}seed(61);pen([[x1-w,gy+15],[x1,gy+15]],{c:FAR,w:.7});miniCody(hx,gy+(near&&!calm?Math.sin(t*30)*2.5:0),13,dire?RED:INK);seed(62);ring(x1,gy-9,5,5,{w:.7,fill:PAPER});pen([[x1,gy-4],[x1,gy+6],[x1-5,gy+14]],{w:.7});pen([[x1,gy+6],[x1+6,gy+14]],{w:.7});
+  {const c=lab.c,w=Math.min(300,W*.42),x1=W/2+w/2,gy=low?28:by-98,dire=lab.hard&&c.gap<=HARD.FELL,near=c.gap<.34||dire,hx=x1-26-(w-26)*clamp(c.gap,0,1),twins=!!lab.c2;if(lab.dir<0){g.save();g.translate(W,0);g.scale(-1,1)}seed(61);pen([[x1-w,gy+15],[x1,gy+15]],{c:FAR,w:.7});if(twins)miniCody(hx-15,gy-13+(near&&!calm?Math.cos(t*30)*2.5:0),11,dire?RED:INK);miniCody(hx,gy+(near&&!calm?Math.sin(t*30)*2.5:0),twins?11:13,dire?RED:INK);seed(62);ring(x1,gy-9,5,5,{w:.7,fill:PAPER});pen([[x1,gy-4],[x1,gy+6],[x1-5,gy+14]],{w:.7});pen([[x1,gy+6],[x1+6,gy+14]],{w:.7});
     if(lab.dir<0)g.restore();
-    if(near&&!lab.over)text(dire?'Do not fall!':'He can smell you',W/2,gy+(low?36:-32),20*Math.max(s,.75),RED)}
-  if(lab.over){const o=lab.over,k=clamp((o.t-.35)*5,0,1);if(k>0){text('Yum',W/2,H*.3,96*k*Math.max(s,.65),RED);text(o.s+(o.record?', your best!':'')+(lab.c.mad?' Angry '+lab.c.mad:''),W/2,H*.3+78*s,34*s,INK);if(o.t>(lab.touch?1:.7))text(lab.bot?'The bot is lunch':lab.touch?'Tap to run again':'Any key to run again',W/2,H*.3+120*s,22*Math.max(s,.75),BLUE)}}
+    if(near&&!lab.over)text(dire?'Do not fall!':twins?'They can smell you':'He can smell you',W/2,gy+(low?36:-32),20*Math.max(s,.75),RED)}
+  if(lab.over){const o=lab.over,k=clamp((o.t-.35)*5,0,1);if(k>0){text(lab.c2?'Yum yum':'Yum',W/2,H*.3,96*k*Math.max(s,.65),RED);text(o.s+(o.record?', your best!':'')+(lab.c.mad?' Angry '+lab.c.mad:''),W/2,H*.3+78*s,34*s,INK);if(o.t>(lab.touch?1:.7))text(lab.bot?'The bot is lunch':lab.touch?'Tap to run again':'Any key to run again',W/2,H*.3+120*s,22*Math.max(s,.75),BLUE)}}
   if(lab.c.k==='turn'&&!lab.over){const c=lab.c;if(!(u&&u.done))text(c.say,W/2+(calm?0:Math.sin(t*40)*3),H*.2,62*Math.min(1,c.t*6)*Math.max(s,.7),RED);if(u&&!u.done&&!u.tap&&u.t>.3)text(u.t<TURN.FROM?'Wait':lab.touch?'Tap!':'Space!',W/2,H*.2+62*Math.max(s,.7),38*Math.max(s,.7),u.t>=TURN.FROM?BLUE:INK)}
-  if(lab.bot&&!lab.over)text(low||tall()?'Bot playing':'Bot playing. 1 lick  2 burp  3 flop  4 slurp  5 turn'+(lab.hard?'  6 upside down  7 tilt':''),W-18,low?H-20:tall()?70:84,16,INK,'right');
-  {const c=lab.c,also=c.k!=='lick'&&!lab.over&&lab.haz.some(h=>h.kind==='lick'&&m.t<h.t0);if(also)text('and lick',W/2,H*.2+70*Math.max(s,.7),44*Math.max(s,.7),RED);
-    const w=c.k==='fake'?'LICK?':c.k==='lick'&&lab.haz.some(h=>h.kind==='lick'&&m.t<h.t0)?'LICK':c.k==='hurl'&&lab.haz.some(h=>h.kind==='chunk'&&m.t<h.t0)?'BUUURP':c.k==='flop'&&m.t<c.tl?'FLOP':'';if(w&&!lab.over)text(w,W/2+(calm?0:Math.sin(t*45)*3),H*(w==='FLOP'&&c.spot.off<0===lab.up>0?.72:.2),(66+12*Math.sin(c.t*10))*Math.min(1,c.t*6)*Math.max(s,.7),RED);if(c.k==='warn'&&!lab.over){const k=Math.min(1,c.t*6);text('SLURP',W/2+(calm?0:Math.sin(t*45)*3),H*(c.side===(lab.up<0?'below':'above')?.36:.2),(70+14*Math.sin(c.t*10))*k*Math.max(s,.7),RED)}}
+  if(lab.bot&&!lab.over)text(low||tall()?'Bot playing':'Bot playing. 1 lick  2 burp  3 flop  4 slurp  5 turn'+(lab.hard?'  6 upside down  7 tilt  8 split':''),W-18,low?H-20:tall()?70:84,16,INK,'right');
+  if(lab.c.k==='split'&&!lab.over)text(lab.c.popped?'Two fat':'Too fat',W/2+(calm?0:Math.sin(t*40)*3),H*.2,66*Math.min(1,lab.c.t*6)*Math.max(s,.7),RED);
+  {const c=lab.c,d=lab.c2,busy=['fake','lick','hurl','flop','warn'].includes(c.k),own=d&&lab.haz.some(h=>h.by&&m.t<h.t0)?d.k==='hurl'?'burp':'lick':'',also=!lab.over&&(own&&busy?own:c.k!=='lick'&&lab.haz.some(h=>h.kind==='lick'&&!h.by&&m.t<h.t0)?'lick':'');
+    if(own&&!busy&&!lab.over)text(own.toUpperCase(),W/2+(calm?0:Math.sin(t*45)*3),H*.2,(66+12*Math.sin(d.t*10))*Math.min(1,d.t*6)*Math.max(s,.7),RED);if(also)text('and '+also,W/2,H*.2+70*Math.max(s,.7),44*Math.max(s,.7),RED);
+    const w=c.k==='fake'?'LICK?':c.k==='lick'&&lab.haz.some(h=>h.kind==='lick'&&!h.by&&m.t<h.t0)?'LICK':c.k==='hurl'&&lab.haz.some(h=>h.kind==='chunk'&&!h.by&&m.t<h.t0)?'BUUURP':c.k==='flop'&&m.t<c.tl?'FLOP':'';if(w&&!lab.over)text(w,W/2+(calm?0:Math.sin(t*45)*3),H*(w==='FLOP'&&c.spot.off<0===lab.up>0?.72:.2),(66+12*Math.sin(c.t*10))*Math.min(1,c.t*6)*Math.max(s,.7),RED);if(c.k==='warn'&&!lab.over){const k=Math.min(1,c.t*6);text('SLURP',W/2+(calm?0:Math.sin(t*45)*3),H*(c.side===(lab.up<0?'below':'above')?.36:.2),(70+14*Math.sin(c.t*10))*k*Math.max(s,.7),RED)}}
   /* the thumb leaves a little mark, so you know it counted */
   const q=lab.tap;if(q){q.t+=dt;const k=q.t/.3;if(k>=1)lab.tap=null;else{g.globalAlpha=1-k;seed(51);if(q.d)arrow(q.x,q.y+q.d*(20+50*k),24,0,q.d,BLUE,1.3);else ring(q.x,q.y,22+26*k,22+26*k,{c:BLUE,w:1.2});g.globalAlpha=1}}
 
