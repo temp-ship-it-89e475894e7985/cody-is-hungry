@@ -116,7 +116,7 @@ li span:last-child{margin-left:auto}
     <li>N turns the lights off. He can still see.</li>
     <li>Don't get eaten.</li>
   </ul>
-  <p class="note">On a phone: left thumb swipes up or down, right thumb taps to go through red.</p>
+  <p class="note">On a phone: swipe up or down to zip, tap to go through red. Anywhere works.</p>
   <div id="oldKeys"><p class="big" style="font-size:24px">With bots or friends</p>
   <p class="note">W jumps, A and D run, S falls fast. Left click whacks spit, right click drops a platform. On the gun, left click shoots and right click builds.</p></div>
   <button class="main" id="helpOk">Got it</button>
@@ -945,7 +945,7 @@ addEventListener('pointermove',e=>{
   if(e.pointerType==='touch')labSwipe(e);
   if(e.pointerType!=='touch'||fingers.get(e.pointerId)==='g'){mouse.x=e.clientX;mouse.y=e.clientY;mouse.seen=true}
 });
-for(const n of['pointerup','pointercancel'])addEventListener(n,e=>{if(n==='pointerup'&&e.pointerType==='touch')labSwipe(e);if(fingers.get(e.pointerId)==='g')hand.fire=false;fingers.delete(e.pointerId)});
+for(const n of['pointerup','pointercancel'])addEventListener(n,e=>{if(n==='pointerup'&&e.pointerType==='touch'){labSwipe(e);thumbLift(e)}if(fingers.get(e.pointerId)==='g')hand.fire=false;fingers.delete(e.pointerId)});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 function readInput(){
   const f=[...fingers.values()],any=t=>[...keys].some(t);
@@ -1571,7 +1571,7 @@ const labP=()=>({x:60,y:0,vx:LT.BASE,vy:0,on:true,z:null,q:null,zips:1,buf:null,
 function labStart(hard=!!(lab&&lab.hard),bot=!!(lab&&lab.bot)){
   if(!arguments.length&&lab&&lab.co){coStart(lab.co.watch);return}
   boardHide();net?.leave();net=null;labNew(false,hard);
-  lab.bot=bot;lab.touch=thumbs;G.mode='menu';G.duo=null;keys.clear();show(null);$('top').hidden=$('pause').hidden=false;$('pause').textContent='Pause';document.activeElement?.blur?.();
+  lab.bot=bot;lab.touch=thumbs;G.mode='menu';G.duo=null;keys.clear();fingers.clear();show(null);$('top').hidden=$('pause').hidden=false;$('pause').textContent='Pause';document.activeElement?.blur?.();
 }
 function labNew(demo,hard){
   lab={demo,hard,dir:1,up:1,uy:1,tilt:0,tip:0,flips:0,lastEv:'',turn:null,turnAt:TURN.FIRST,turns:0,want:'',catch:null,pr:0,pn:0,say:{at:0,last:-9},m:labP(),t:0,acc:0,plats:[],blocks:[],cell:new Map(),id:1,R:rng(Math.random()*1e9|0),pops:[],smears:[],ghosts:[],press:{},v:{},cy:0,touch:false,rows:[],fly:[],haz:[],snack:null,toss:null,c:{was:'',did:{},plan:'slurp',left:0,row:0,more:false,munch:0,snackT:0,spot:null,tl:0,spit:0,mad:0,combo:false,fake:false,fo:0,boing:null,side:'behind',to:'behind',k:'idle',t:0,next:4,n:0,past:[],group:-1,high:.5,pace:0,oops:0,bad:0,open:0,fat:0,at:.1,doom:[],warn:0,pass:false,gap:.9,jolt:0}};
@@ -1871,15 +1871,16 @@ function labAhead(m){
 /* Space: see-through until you are past this platform's obstacle. Press it late enough and it is a perfect: straight through, with a boost.
    The first press decides, so a press can never make things worse than no press */
 function labGhost(m,live){
+  const SOON=LT.GHOST-(live?lab.lag||0:0);if(live)lab.lag=0;
   /* his tongue, his leftovers and his belly can be gone through too */
   const z=m.nh?{h:m.nh,s:0}:lab.haz.length?labHaz(m):null;
   if(z){const a=labAhead(m),h=z.h;
-    if(z.s<=LT.GHOST&&(m.inv<=0||m.nh)){
+    if(z.s<=SOON&&(m.inv<=0||m.nh)){
       const x0=m.x;m.nh=null;m.sk=m.sk.concat(h.id);m.see=h.v?.45:0;if(!h.v)m.x=Math.max(m.x,hazX(h,m.t)+14);else if(a&&a.s<.5)m.gb=a.b;
       labPerfect(m,x0,live);if(!h.v)m.inv=.3;return}
-    if(!m.nb&&!(a&&a.s<=LT.GHOST)){m.sk=m.sk.concat(h.id);m.see=z.s+.45;m.vx=Math.max(LT.BASE*.9,m.vx*LT.SLIP);if(live){labPop('Phew');sfx('jump')}}}
+    if(!m.nb&&!(a&&a.s<=SOON)){m.sk=m.sk.concat(h.id);m.see=z.s+.45;m.vx=Math.max(LT.BASE*.9,m.vx*LT.SLIP);if(live){labPop('Phew');sfx('jump')}}}
   if(m.gb)return;let b=m.nb,s=0;
-  if(!b){const a=labAhead(m);if(a&&a.s<=LT.GHOST)b=a.b;else{s=1;if(m.on)for(const c of[0,1,2,3])for(const o of lab.cell.get(Math.floor(m.x/400)+c)||[])if(o.block&&o.q===m.q&&o.x+o.w+8>m.x)b=o;if(!b&&a&&a.s<.5)b=a.b}}
+  if(!b){const a=labAhead(m);if(a&&a.s<=SOON)b=a.b;else{s=1;if(m.on)for(const c of[0,1,2,3])for(const o of lab.cell.get(Math.floor(m.x/400)+c)||[])if(o.block&&o.q===m.q&&o.x+o.w+8>m.x)b=o;if(!b&&a&&a.s<.5)b=a.b}}
   if(!b)return;if(m.inv>0&&!m.nb)s=1;
   if(s){m.gb=b;if(live)sfx('jump');return}
   const x0=m.x;m.nb=null;m.x=Math.max(m.x,b.x+b.w+14);labPerfect(m,x0,live);
@@ -1928,10 +1929,10 @@ function stepM(m,i,dt){
   /* touching it is not a hit yet: a Space that comes a moment late still counts. */
   const ouch=(what,b)=>{if(m.co==='front'){m.nb=null;coRam(m,b);return}const was=m.vx;m.nb=null;m.vx=lab.hard?Math.max(LT.BASE*.45,m.vx*HARD.SLOW):Math.max(LT.BASE*.6,m.vx*.55);m.inv=.7;m.hits++;if(live)labHit(m,what,b,was-m.vx)};
   if(m.gb&&(m.x>m.gb.x+m.gb.w+8||labGone(m.gb.q,m))){m.gb=null;m.safe++;m.vx=Math.max(LT.BASE*.9,m.vx*LT.SLIP);m.hang=LT.HANG;m.zips=1;if(live)labPop('Phew')}
-  if(m.nb){if((m.nt-=dt)<=0)ouch(m.nb.block,m.nb)}
+  if(m.nb){if(!(live&&unsure())&&(m.nt-=dt)<=0)ouch(m.nb.block,m.nb)}
   else if(m.inv<=0&&!m.z)for(const b of labNear(m.x))if(b.block&&b!==m.gb&&!(b.safe&&m.co==='back')&&!labGone(b.q,m)&&m.x>b.x-12&&m.x<b.x+b.w+8){if(b.block==='ball'?Math.abs(m.y-34-ballY(b,m.t))>50:m.y<=b.y+8||m.y-62>=b.y+b.h)continue;m.nb=b;m.nt=LT.LATE;break}
   /* the same bit of grace, and zipping away in time still saves you */
-  if(m.nh){if(m.z||m.gb)m.nh=null;else if((m.nht-=dt)<=0){m.sk=m.sk.concat(m.nh.id);const k=m.nh.kind;m.nh=null;ouch(k)}}
+  if(m.nh){if(m.z||m.gb)m.nh=null;else if(!(live&&unsure())&&(m.nht-=dt)<=0){m.sk=m.sk.concat(m.nh.id);const k=m.nh.kind;m.nh=null;ouch(k)}}
   else if(lab.haz.length&&m.inv<=0&&!m.z&&!m.gb){const o=labHaz(m,.001);if(o){m.nh=o.h;m.nht=LT.LATE}}
   /* thrown by a belly flop */
   if(m.on&&m.q.fl&&m.fl!==m.q.fl&&m.t>=m.q.fl&&m.t<m.q.fl+1){m.fl=m.q.fl;m.boost=1.5;m.vx=LT.MAX*1.18;if(live){labPop('Boing!',BLUE);sfx('spring')}}
@@ -1954,7 +1955,7 @@ function labHit(m,k,b,lost){
 const COUNT=1.5;
 function labPause(on){
   if(!lab||lab.demo||lab.over)return;const p=lab.pause;
-  if(!p){if(on===false)return;lab.pause={now:0,left:0};shake=0;lab.press={}}
+  if(!p){if(on===false)return;lab.pause={now:0,left:0};shake=0;lab.press={};fingers.clear()}
   else if(p.left>0){if(on===false)return;p.left=0}
   else if(on!==true)p.left=COUNT;
   $('pause').textContent=lab.pause.left>0?'Pause':'Go on';
@@ -1975,12 +1976,16 @@ function labDown(e){
   if(c==='KeyP'||c==='Escape'&&!lab.over||c==='Space'&&lab.pause&&!lab.pause.left){labPause();return}if(c==='Escape'){toMenu();return}if(c==='KeyR'){labStart();return}if(c==='KeyM'){$('mute').click();return}if(lab.co&&lab.co.watch){const k={Digit1:'lick',Digit2:'fake',Digit3:'trail',Digit4:'wall'}[c];if(k){lab.co.want=k;lab.c.next=Math.min(lab.c.next,.6)}if(k||!lab.over)return}if(lab.bot){const k={Digit1:'lick',Digit2:'hurl',Digit3:'flop',Digit4:'slurp',Digit5:'turn',Digit6:lab.hard&&'flip',Digit7:lab.hard&&'tilt'}[c];if(k)lab.want=k;if(k||!lab.over)return}
   lab.touch=thumbs=false;if(lab.over){if(lab.over.t>.7)labStart();return}if(c==='KeyW'||c==='ArrowUp')labPress('up');if(c==='KeyS'||c==='ArrowDown')labPress('down');if(c==='Space')labPress('leap');
 }
-/* thumbs: the left one swipes up or down from wherever it lands, the right one taps to go through. One swipe is one zip,
-   and it counts as soon as the thumb moves, not when it lifts */
-let thumbs=matchMedia('(pointer:coarse)').matches;const FLICK=12;
+/* thumbs: anywhere on the screen, swipe up or down to zip, tap to go through. A swipe counts as soon as the thumb moves. A tap counts
+   when it lifts, or after HOLD_MS if it just rests there. Until then nothing can hit you (unsure), and a perfect is judged from
+   when the thumb landed (lab.lag), so waiting to see which one it is never costs you anything */
+let thumbs=matchMedia('(pointer:coarse)').matches;const FLICK=12,HOLD_MS=110;
+const unsure=()=>{for(const f of fingers.values())if(f.y!==undefined&&!f.used&&!f.hit)return true;return false};
+function thumbDash(f){f.hit=true;if(!lab||lab.pause||lab.demo||lab.over)return;lab.lag=Math.min(HOLD_MS,performance.now()-f.t)/1000;labPress('leap');lab.tap={x:f.x,y:f.y,d:0,t:0}}
+function thumbLift(e){const f=fingers.get(e.pointerId);if(f&&f.y!==undefined&&!f.used&&!f.hit)thumbDash(f)}
 function labTap(e){
   if(lab.pause){if(!(lab.pause.left>0))labPause();return}if(e.pointerType!=='touch')return;lab.touch=thumbs=true;if(lab.over){if(lab.over.t>1)labStart();return}
-  if(e.clientX>innerWidth/2){labPress('leap');lab.tap={x:e.clientX,y:e.clientY,d:0,t:0}}else fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  fingers.set(e.pointerId,{x:e.clientX,y:e.clientY,t:performance.now()});
 }
 function labSwipe(e){
   const f=fingers.get(e.pointerId);if(!lab||lab.demo||lab.over||!f||f.y===undefined||f.used)return;
@@ -1989,6 +1994,7 @@ function labSwipe(e){
 }
 function labFrame(now,dt){
   if(lab.pause){labHeld(now,dt);return}
+  for(const f of fingers.values())if(f.y!==undefined&&!f.used&&!f.hit&&performance.now()-f.t>=HOLD_MS)thumbDash(f);
   if(lab.co){coFrame(now,dt);return}
   const m=lab.m;if(lab.over){lab.over.t+=dt;if(lab.bot){if(lab.over.t>2.5){labStart();return}}else if(lab.over.t>.7&&!lab.over.shown){lab.over.shown=true;boardShow()}labDraw(now,dt,m.x,m.y);return}
   if(lab.stop>0)lab.stop-=dt;else lab.acc=Math.min(.12,lab.acc+dt);
@@ -2171,9 +2177,9 @@ function labDraw(now,dt,x,y){
     const w=c.k==='fake'?'LICK?':c.k==='lick'&&lab.haz.some(h=>h.kind==='lick'&&m.t<h.t0)?'LICK':c.k==='hurl'&&lab.haz.some(h=>h.kind==='chunk'&&m.t<h.t0)?'BUUURP':c.k==='flop'&&m.t<c.tl?'FLOP':'';if(w&&!lab.over)text(w,W/2+(calm?0:Math.sin(t*45)*3),H*(w==='FLOP'&&c.spot.off<0===lab.up>0?.72:.2),(66+12*Math.sin(c.t*10))*Math.min(1,c.t*6)*Math.max(s,.7),RED);if(c.k==='warn'&&!lab.over){const k=Math.min(1,c.t*6);text('SLURP',W/2+(calm?0:Math.sin(t*45)*3),H*(c.side===(lab.up<0?'below':'above')?.36:.2),(70+14*Math.sin(c.t*10))*k*Math.max(s,.7),RED)}}
   /* the thumb leaves a little mark, so you know it counted */
   const q=lab.tap;if(q){q.t+=dt;const k=q.t/.3;if(k>=1)lab.tap=null;else{g.globalAlpha=1-k;seed(51);if(q.d)arrow(q.x,q.y+q.d*(20+50*k),24,0,q.d,BLUE,1.3);else ring(q.x,q.y,22+26*k,22+26*k,{c:BLUE,w:1.2});g.globalAlpha=1}}
-  if(lab.t<9&&lab.touch&&!lab.over&&!lab.bot){const up=tall(),y=up?H*.72:H*.66,f=up?22:26,l=W*(up?.24:.13),r=W*(up?.76:.87);g.globalAlpha=clamp(9-lab.t,0,1);
-    seed(41);arrow(l,y-34,15,0,-1,BLUE,1.1);text('Swipe',l,y,f,BLUE);seed(42);arrow(l,y+34,15,0,1,BLUE,1.1);text('Tap',r,y-f*.6,f,BLUE);text('through red',r,y+f*.6,f*.8,RED);
-    text('Chase the blue. Red bad',W/2,up?132:84,18,INK);if(up)text('Turn your phone. It helps',W/2,160,18,INK);g.globalAlpha=1}
+  if(lab.t<9&&lab.touch&&!lab.over&&!lab.bot){const up=tall(),y=H*.7,f=up?26:24;g.globalAlpha=clamp(9-lab.t,0,1);
+    text('Swipe up or down',W/2,y,f,BLUE);text('Tap through red',W/2,y+f*1.45,f,RED);
+    text('Chase the blue. Red bad',W/2,up?160:84,18,INK);if(up)text('Turn your phone. It helps',W/2,188,18,INK);g.globalAlpha=1}
   else if(lab.t<9&&!lab.touch&&!lab.bot){const ty=W>880?34:132;text('W up. S down. Space through red',W/2,ty,23*Math.max(s,.7),BLUE);text('Chase the blue. Red bad',W/2,ty+32,20*Math.max(s,.75),INK)}
 }
 /* ---------- co-op: blocker and carrier ----------
