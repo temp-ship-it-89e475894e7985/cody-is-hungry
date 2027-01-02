@@ -33,7 +33,7 @@ button.main{font-size:30px;padding:4px 18px}
 .pick button{position:relative;border:0;background:none;padding:2px 0;text-align:left;font-size:46px;min-height:58px;filter:none}.pick.less button{font-size:28px;min-height:44px}
 .pick small{font:400 19px 'Patrick Hand',sans-serif;color:var(--soft);margin-left:14px}#hard,#hard:hover,#botH,#botH:hover{color:var(--red)}#botH{margin-left:14px}#botH:before,#coW:before{display:none}#coW{margin-left:14px}
 .pick button:before{content:'>';position:absolute;right:100%;margin-right:7px;color:var(--blue);opacity:0}.pick button:hover:before,.pick button:focus-visible:before,#solo:before{opacity:1}.pick:hover #solo:not(:hover):before,.pick:hover~.pick #solo:before,#menu:has(.less button:hover) #solo:before{opacity:0}
-@media(max-width:700px){#menu{background:var(--veil)}}
+@media(max-width:700px){#menu{background:var(--veil)}}@media(max-width:600px) and (orientation:portrait){#menu .panel{padding-top:50px}}
 @media(max-height:560px){#menu{padding:6px 20px}#menu #title{width:210px}#why{font-size:20px;margin:0 0 4px!important}.pick button{font-size:34px;min-height:44px}.pick.less{grid-auto-flow:column;gap:0 22px}.pick.less button{font-size:23px;white-space:nowrap}#bots{grid-area:2/1/3/-1}#coops{grid-area:3/1/4/-1}.pick.less #bots button{margin-right:0}#soon{font-size:18px;padding:2px 0}#menu #quote{margin-top:14px}#menu #quote img{width:210px}}
 #title{display:block;width:min(400px,100%);aspect-ratio:2}
 .panel p{margin:0}
@@ -1595,7 +1595,9 @@ function labDemo(){
 /* an upright phone zooms out, so there is still something ahead to read */
 /* phones: sideways fits every row, upright looks further ahead */
 const short=()=>H<500&&W>H,tall=()=>W<600&&H>W;
-const labZoom=()=>(short()?H/1090:tall()?W/1450:Math.max(W/LT.VIEW,Math.min(H/1250,W/1250)))*(1-.36*Math.abs(lab?.tilt||0))*(lab?.co?CO.ZOOM:1);
+/* a phone held upright gets a closer camera, and arrows on the edge for what it can no longer see. Co-op keeps the old view */
+const upright=()=>tall()&&!lab?.co,CLOSE={VIEW:960,AT:.28,CODY:.78,SOON:.55};
+const labZoom=()=>(short()?H/1090:upright()?W/CLOSE.VIEW:tall()?W/1450:Math.max(W/LT.VIEW,Math.min(H/1250,W/1250)))*(1-.36*Math.abs(lab?.tilt||0))*(lab?.co?CO.ZOOM:1);
 function labPlat(x,y,w,kind){const q={x,y,w,kind,id:lab.id++,gone:0};lab.plats.push(q);return q}
 /* ---------- the field: short staggered platforms at about six heights, most of them with something nasty at the far end ----------
    Every platform secretly belongs to one of three groups, mixed so its neighbours are mostly from the other two. */
@@ -2006,7 +2008,7 @@ function labFrame(now,dt){
 function labCody(t,dt,x,y,vw,vh){
   const c=lab.c,m=lab.m,K=c.k,hid=lab.flat&&m.t-lab.flat.t<(K==='load'?.5:.85)||K==='turn'&&(c.ev!=='turn'||!(lab.turn&&lab.turn.fell))||K==='go'&&c.t<.5||K==='leap'||K==='shadow'||K==='flop',to=hid?-.9:K==='aim'||K==='load'||K==='fake'?.6:K==='lick'||K==='hurl'?.72:K==='idle'?.12+.62*(1-c.gap):K==='go'?.45:K==='warn'?.75:K==='eat'?1:.55;
   c.at=lerp(c.at,to,Math.min(1,dt*(hid?11:7)));c.open=lerp(c.open,K==='eat'||K==='turn'&&c.ev==='turn'&&lab.turn&&lab.turn.fell?1:K==='warn'?.35+.2*Math.sin(c.t*9):K==='burp'&&c.t<.5&&!c.more?.5:K==='lick'?.45:c.spit>0?.9:c.munch>0&&c.munch<1.2?.2+.2*Math.sin(t*22):0,Math.min(1,dt*12));if((K==='burp'&&c.more)||K==='load'||c.plan==='hurl'&&K==='go')c.fat=Math.max(c.fat,.9);else if(K!=='eat')c.fat=Math.max(0,c.fat-dt*(K==='burp'?1.3:.4));
-  const S=1.3*(1+c.fat*.28),rot={behind:-1.15,front:1.2,above:0,below:Math.PI}[lab.catch?"below":c.side],left=cam.x-vw*(.5-(c.side==="behind"?lab.pr:0)),top=cam.y-vh*.6,d=-70+(c.at+c.jolt*.55)*(c.side==='front'?95:150);
+  const near=upright()?CLOSE.CODY:1,S=1.3*near*(1+c.fat*.28),rot={behind:-1.15,front:1.2,above:0,below:Math.PI}[lab.catch?"below":c.side],left=cam.x-vw*(.5-(c.side==="behind"?lab.pr:0)),top=cam.y-vh*.6,d=(-70+(c.at+c.jolt*.55)*(c.side==='front'?95:150))*near;
   c.y=lerp(c.y??y,y,Math.min(1,dt*2.5));let X,Y;
   if(c.side==='behind'){X=left+d;Y=c.y-60}else if(c.side==='front'){X=left+vw-d;Y=c.y-60}else{X=x+vw*.13;Y=c.side==='above'?top+d-20:top+vh-d+20}
   if(c.pass){const u=clamp(c.t/.55,0,1);X=lerp(left+vw-d,left-260,u*u*(3-2*u))}
@@ -2100,11 +2102,20 @@ function labTricks(t,dt,x,y,x0,x1){
   const s=lab.snack;if(s&&s.x<x1&&!labGone(s.q,m)){const Y=s.y+(calm?0:5*Math.sin(t*5));seed(730);pen([[s.x+22,Y-6],[s.x+10,Y-22],[s.x-10,Y-24],[s.x-25,Y-8],[s.x-22,Y+14],[s.x-4,Y+25],[s.x+17,Y+18],[s.x+25,Y+4],[s.x+13,Y+3],[s.x+12,Y-6]],{close:1,c:BLUE,fill:PAPER,w:1.2});for(const[a,b]of[[-10,-8],[2,-14],[-8,8],[6,10]])el(s.x+a,Y+b,4,4,BLUE)}
   const f=lab.toss;if(f){f.t+=dt;const k=clamp(f.t/.4,0,1),X=lerp(f.x,c.mx??x0,k),Y=lerp(f.y,c.my??y,k)-Math.sin(k*Math.PI)*130;seed(731);ring(X,Y,22,22,{c:BLUE,fill:PAPER,w:1.1});el(X-6,Y-5,4,4,BLUE);el(X+7,Y+4,4,4,BLUE);if(k>=1){lab.toss=null;c.fat=Math.min(1.2,c.fat+.3);sfx('bubble')}}
 }
+/* red arrows on the edge: what is coming on each platform, growing as it gets near. The fat one is where he will flop */
+function labEdge(vw,s0,uy,x){
+  const m=lab.m,c=lab.c,e=lab.dir,T0=Math.tan(lab.tilt),C=Math.cos(lab.tilt),S=Math.sin(lab.tilt),reach=m.vx*CLOSE.SOON,edge=cam.x+vw/2;
+  const mark=(wy,r,a,id)=>{const q=H*.1+(wy-cam.y)*s0,Y=H/2+uy*(C*q-T0*(W*.64-S*q)),X=e>0?W-15:15;if(Y<60||Y>H-60)return;
+    g.globalAlpha=a;seed(id);pen([[X+e*r*.5,Y-r],[X-e*r*.8,Y],[X+e*r*.5,Y+r],[X+e*r*.5,Y-r]],{c:RED,fill:PAPER,w:1.4})};
+  for(const b of lab.blocks){const far=b.x-edge;if(far<0||far>reach||b.hit||labGone(b.q,m))continue;const k=1-far/reach;mark(b.block==='ball'?ballY(b,m.t+Math.max(0,(b.x-x)/m.vx)):b.y+b.h/2,8+6*k,.4+.6*k,b.id*3+9)}
+  if(c.k==='flop'&&m.t<c.tl&&c.spot&&c.spot.x-200>edge)mark(c.spot.off+fieldY(c.spot.x),24+(calm?0:4*Math.sin(m.t*16)),1,721);
+  g.globalAlpha=1;
+}
 function labDraw(now,dt,x,y){
   const m=lab.m,t=now/1000,fast=clamp((m.vx-LT.BASE)/(LT.MAX-LT.BASE),0,1),s0=labZoom();boil=calm?0:Math.floor(t*4.5)%4;rdt=dt;cam.s=s0;
   /* the menu sits on the left, so there the game plays in the room beside it */
   if(lab.demo&&menuOpen==='menu'&&lab.pn--<=0){lab.pn=30;const r=$('menu').firstElementChild.getBoundingClientRect().right/W;lab.pr=r<.72?r:0}
-  const vw=W/s0,vh=H/s0,wantX=x+vw*(lab.demo&&lab.pr?.5-lab.pr-.17:tall()?lerp(.32,.37,fast):lerp(.29,.34,fast));const u=lab.turn,o1=tall()?.33:.3;
+  const vw=W/s0,vh=H/s0,wantX=x+vw*(lab.demo&&lab.pr?.5-lab.pr-.17:tall()?CLOSE.AT:lerp(.29,.34,fast));const u=lab.turn,o1=tall()?CLOSE.AT:.3;
   /* in a turn the camera swings round first, so the flip itself never jumps */
   if(lab.snap){lab.snap=false;cam.x=x+vw*o1}
   else if(u&&!u.done&&lab.c.ev==='turn'){u.o0=u.o0??(cam.x-x)/vw;const k=clamp(u.t/.66,0,1);cam.x=x+vw*lerp(u.o0,-o1,k*k*(3-2*k))}
@@ -2158,12 +2169,13 @@ function labDraw(now,dt,x,y){
   if(hit&&!lab.over){const a=hit.t,z=1/Math.max(s0,.5),B=(calm?1:1+.5*Math.max(0,1-a*9))*z,up=cam.y-H*.6/s0+150*z,F=lab.up<0?-1:1,Y=F<0?Math.min(cam.y+H*.4/s0-150*z,Math.max(y,hit.y+34)+150+a*30):Math.max(up,Math.min(y,hit.y+34)-215-a*30);g.globalAlpha=clamp((.9-a)*5,0,1);text(hit.s,x+70*z,Y,42*B,RED);text('-'+hit.lost+' mph',x+70*z,Y+F*38*z,25*z,RED);g.globalAlpha=1}
   lab.pops.forEach((q,i)=>{q.t+=dt;g.globalAlpha=clamp(3-q.t*3.4,0,1);text(q.s,x,y-128-q.t*50-(lab.pops.length-1-i)*34,24/Math.max(s0,.5),q.c)});g.globalAlpha=1;lab.pops=lab.pops.filter(q=>q.t<.85);
   g.restore();LW=lw*.72;world=false;mirror=over180=false;if(lab.demo)return;
+  if(upright()&&!lab.over&&!(u&&!u.done))labEdge(vw,s0,uy,x);
   if(hit&&hit.t<.35){g.globalAlpha=1-hit.t/.35;const e=Math.min(W,H)*.045,Z=(n,f)=>{const a=[];for(let i=0;i<=n;i++)a.push(f(i/n,i%2?e:2));pen(a,{c:RED,w:2.4,wob:.6})},nx=Math.round(W/34),ny=Math.round(H/34);seed(880);Z(nx,(u,v)=>[u*W,v]);Z(nx,(u,v)=>[u*W,H-v]);Z(ny,(u,v)=>[v,u*H]);Z(ny,(u,v)=>[W-v,u*H]);g.globalAlpha=1}
   const KC=hit?RED:INK,s=clamp(W/900,.62,1),bw=Math.min(420,W*.6),bx=W/2-bw/2,by=H-32,zz=clamp(m.vx/LT.MAX,0,1)*(bw-10);seed(5);
   const low=short();if(!low)box(bx,by-10,bw,20);if(!low&&zz>6)scrib(bx+5,by-5,zz,10,{c:m.vx>LT.BASE+20?BLUE:INK});
-  if(low)text(Math.round(m.vx*MPH)+' mph',18,80,24,KC,'left');else text(Math.round(m.vx*MPH)+' mph',W/2,by-46,36*s*(hit?1.25:1),KC);text(String(Math.round(m.score)),18,40,46*s,m.combo?BLUE:INK,'left');if(!low){text((lab.hard?'Hard best ':'Best ')+store.get(modeKey('best5'),0),18,40+42*s,22*s,INK,'left');text('Top '+Math.round(m.top*MPH),18,40+70*s,22*s,INK,'left');text('Slurps '+lab.c.n,18,40+98*s,22*s,INK,'left')}if(lab.c.mad)text('Angry '+lab.c.mad,18,low?108:40+154*s,22*s,RED,'left');if(!low)text((lab.hard?'Uh oh at ':'Turn at ')+lab.turnAt,18,40+126*s,22*s,INK,'left');
+  if(low)text(Math.round(m.vx*MPH)+' mph',18,80,24,KC,'left');else text(Math.round(m.vx*MPH)+' mph',W/2,by-46,36*s*(hit?1.25:1),KC);text(String(Math.round(m.score)),18,40,46*s,m.combo?BLUE:INK,'left');if(!low&&!tall()){text((lab.hard?'Hard best ':'Best ')+store.get(modeKey('best5'),0),18,40+42*s,22*s,INK,'left');text('Top '+Math.round(m.top*MPH),18,40+70*s,22*s,INK,'left');text('Slurps '+lab.c.n,18,40+98*s,22*s,INK,'left')}if(lab.c.mad)text('Angry '+lab.c.mad,18,low?108:40+(tall()?70:154)*s,22*s,RED,'left');if(!low)text((lab.hard?'Uh oh at ':'Turn at ')+lab.turnAt,18,40+(tall()?42:126)*s,22*s,INK,'left');
   /* the multiplier: bigger as it grows, and it breaks when you get hit */
-  {const slim=W-bx-bw<150,mx=slim||low?W-62:bx+bw+Math.min(64,(W-bx-bw)/2),my=low?96:slim?by-150:by-24;lab.grow=Math.max(0,(lab.grow||0)-dt*3);
+  {const slim=W-bx-bw<150,mx=slim||low?W-62:bx+bw+Math.min(64,(W-bx-bw)/2),my=low?96:tall()?112:slim?by-150:by-24;lab.grow=Math.max(0,(lab.grow||0)-dt*3);
     if(m.combo)text('x'+multOf(m),mx,my,(38+9*Math.min(m.combo,4)+(calm?0:16*lab.grow))*Math.max(s,.62),BLUE);
     const q=lab.shat;if(q){q.t+=dt;const k=q.t/.7;if(k>=1)lab.shat=null;else if(!m.combo){g.globalAlpha=1-k;text(q.s,mx,my+k*26,50*Math.max(s,.62),RED);for(let i=0;i<9;i++){const a=i*TAU/9+.3,D=(18+80*k),X=mx+Math.cos(a)*D,Y=my+Math.sin(a)*D+90*k*k;seed(820+i*3);pen([[X,Y],[X+Math.cos(a+1+k*4)*13,Y+Math.sin(a+1+k*4)*13]],{c:RED,w:1})}g.globalAlpha=1}}}
   /* the gap: him on the left, you on the right */
@@ -2172,14 +2184,14 @@ function labDraw(now,dt,x,y){
     if(near&&!lab.over)text(dire?'Do not fall!':'He can smell you',W/2,gy+(low?36:-32),20*Math.max(s,.75),RED)}
   if(lab.over){const o=lab.over,k=clamp((o.t-.35)*5,0,1);if(k>0){text('Yum',W/2,H*.3,96*k*Math.max(s,.65),RED);text(o.s+(o.record?', your best!':'')+(lab.c.mad?' Angry '+lab.c.mad:''),W/2,H*.3+78*s,34*s,INK);if(o.t>(lab.touch?1:.7))text(lab.bot?'The bot is lunch':lab.touch?'Tap to run again':'Any key to run again',W/2,H*.3+120*s,22*Math.max(s,.75),BLUE)}}
   if(lab.c.k==='turn'&&!lab.over){const c=lab.c;if(!(u&&u.done))text(c.say,W/2+(calm?0:Math.sin(t*40)*3),H*.2,62*Math.min(1,c.t*6)*Math.max(s,.7),RED);if(u&&!u.done&&!u.tap&&u.t>.3)text(u.t<TURN.FROM?'Wait':lab.touch?'Tap!':'Space!',W/2,H*.2+62*Math.max(s,.7),38*Math.max(s,.7),u.t>=TURN.FROM?BLUE:INK)}
-  if(lab.bot&&!lab.over)text(low||tall()?'Bot playing':'Bot playing. 1 lick  2 burp  3 flop  4 slurp  5 turn'+(lab.hard?'  6 upside down  7 tilt':''),W-18,low?H-20:tall()?H*.16:84,16,INK,'right');
+  if(lab.bot&&!lab.over)text(low||tall()?'Bot playing':'Bot playing. 1 lick  2 burp  3 flop  4 slurp  5 turn'+(lab.hard?'  6 upside down  7 tilt':''),W-18,low?H-20:tall()?70:84,16,INK,'right');
   {const c=lab.c,also=c.k!=='lick'&&!lab.over&&lab.haz.some(h=>h.kind==='lick'&&m.t<h.t0);if(also)text('and lick',W/2,H*.2+70*Math.max(s,.7),44*Math.max(s,.7),RED);
     const w=c.k==='fake'?'LICK?':c.k==='lick'&&lab.haz.some(h=>h.kind==='lick'&&m.t<h.t0)?'LICK':c.k==='hurl'&&lab.haz.some(h=>h.kind==='chunk'&&m.t<h.t0)?'BUUURP':c.k==='flop'&&m.t<c.tl?'FLOP':'';if(w&&!lab.over)text(w,W/2+(calm?0:Math.sin(t*45)*3),H*(w==='FLOP'&&c.spot.off<0===lab.up>0?.72:.2),(66+12*Math.sin(c.t*10))*Math.min(1,c.t*6)*Math.max(s,.7),RED);if(c.k==='warn'&&!lab.over){const k=Math.min(1,c.t*6);text('SLURP',W/2+(calm?0:Math.sin(t*45)*3),H*(c.side===(lab.up<0?'below':'above')?.36:.2),(70+14*Math.sin(c.t*10))*k*Math.max(s,.7),RED)}}
   /* the thumb leaves a little mark, so you know it counted */
   const q=lab.tap;if(q){q.t+=dt;const k=q.t/.3;if(k>=1)lab.tap=null;else{g.globalAlpha=1-k;seed(51);if(q.d)arrow(q.x,q.y+q.d*(20+50*k),24,0,q.d,BLUE,1.3);else ring(q.x,q.y,22+26*k,22+26*k,{c:BLUE,w:1.2});g.globalAlpha=1}}
-  if(lab.t<9&&lab.touch&&!lab.over&&!lab.bot){const up=tall(),y=H*.7,f=up?26:24;g.globalAlpha=clamp(9-lab.t,0,1);
+  if(lab.t<9&&lab.touch&&!lab.over&&!lab.bot){const up=tall(),y=up?128:H*.7,f=up?26:24;g.globalAlpha=clamp(9-lab.t,0,1);
     text('Swipe up or down',W/2,y,f,BLUE);text('Tap through red',W/2,y+f*1.45,f,RED);
-    text('Chase the blue. Red bad',W/2,up?160:84,18,INK);if(up)text('Turn your phone. It helps',W/2,188,18,INK);g.globalAlpha=1}
+    text('Chase the blue. Red bad',W/2,up?200:84,18,INK);if(up)text('Turn your phone. It helps',W/2,226,18,INK);g.globalAlpha=1}
   else if(lab.t<9&&!lab.touch&&!lab.bot){const ty=W>880?34:132;text('W up. S down. Space through red',W/2,ty,23*Math.max(s,.7),BLUE);text('Chase the blue. Red bad',W/2,ty+32,20*Math.max(s,.75),INK)}
 }
 /* ---------- co-op: blocker and carrier ----------
