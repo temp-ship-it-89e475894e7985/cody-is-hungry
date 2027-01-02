@@ -1262,11 +1262,38 @@ function drawShots(c,L,t,x0,x1){
     if(!s.def&&s.k===1&&(D>0?q.x<x0+110:q.x>x1-110)){const x=D>0?x0+150:x1-150,y=L.soft(x,70)-Math.max(s.b,50),u=s.b<60?-1:1;seed(23);ring(x,y,30,30,{c:RED,fill:'#fff'});pen([[x,y-u*15],[x,y+u*13]],{c:RED,wob:.2});arrow(x,y+u*8,13,0,u,RED,1)}
   }
 }
+/* faces for the real game: l draws a line on the head, w is the line, t the clock, p the runner */
+const dots=(r=2,X=0)=>{el(1+X,-3,r,r*1.3,INK);el(9+X,-3,r,r*1.3,INK)},
+  wide=(r,px,pr)=>{for(const x of[0,9.5]){ring(x,-3.5,r,r*1.15,{w:.34,wob:.05,fill:'#fff'});el(x+px,-3.5,pr,pr*1.2,INK)}};
+const FACES={
+  /* just running: blinks, and puffs in time with his feet */
+  run:(l,w,t,p)=>{if(t%2.7<.11)l([[-1,-3],[3,-3]],{w}),l([[7,-3],[11,-3]],{w});else dots();if(Math.sin(p.ph||0)>.1)ring(6,5,2.1,2.3,{w:w*.8,wob:.05});else l([[3,5],[9,4.6]],{w})},
+  /* on a blue pad: wind in the face. Eyes squeezed, all teeth, cheeks wobbling */
+  pad:(l,w,t)=>{const q=calm?0:Math.sin(t*34)*.9;l([[0,-5],[5,-3.5],[0,-2]],{w,curve:0});l([[13,-5],[9,-3.5],[13,-2]],{w,curve:0});
+    l([[-5,2+q],[4,1.5],[12,1],[12,6.5],[4,8],[-5,8.5-q]],{close:1,w:w*.85,fill:'#fff'});l([[-4.5,5.2],[12,4]],{w:w*.5});for(const x of[-.5,4,8.5])l([[x,1.7],[x,7.8]],{w:w*.5});
+    l([[-8,q],[-10,5],[-7.5,10-q]],{w:w*.8})},
+  zip:(l,w)=>{l([[-2,-6],[3,-3],[-2,0]],{w,curve:0});l([[13,-6],[8,-3],[13,0]],{w,curve:0});l([[2,5.5],[9,5]],{w})},
+  joy:(l,w)=>{l([[-2,-2],[1,-6],[4,-2]],{w});l([[7,-2],[10,-6],[13,-2]],{w});l([[0,2],[12,1.4],[9,8],[3,8.4]],{close:1,w:w*.7,fill:INK})},
+  /* Cody is up to something: worried eyebrows, wobbly mouth */
+  alert:(l,w)=>{dots(2.2,-.5);l([[-3,-7],[2,-10]],{w});l([[13,-7],[8,-10]],{w});l([[0,6],[3,4],[6,6],[9,4],[12,5.5]],{w})},
+  /* Cody is right there: he looks back */
+  scared:(l,w,t)=>{wide(4.3,-2,1.7);const q=calm?0:Math.sin(t*38)*.8;l([[-3,-9.5],[2,-11.5]],{w});l([[13,-9.5],[8,-11.5]],{w});l([[3.5,3.5+q],[7.5,3.5-q],[11,9.5],[0,9.5]],{close:1,curve:0,w:w*.7,fill:INK});
+    for(const[a,b,r]of[[-19,-8,2.6],[-25,0,2]])l([[a,b-r*2],[a+r,b],[a,b+r],[a-r,b]],{close:1,w:w*.8,c:BLUE})},
+  fall:()=>{wide(4.5,0,1.2);ring(5.5,6,3.2,4,{w:.3,wob:.05,fill:INK})},
+  hit:(l,w)=>{for(const x of[0,10]){l([[x-2.6,-6],[x+2.6,-.8]],{w});l([[x+2.6,-6],[x-2.6,-.8]],{w})}l([[0,7],[3,4],[6,7],[9,4],[12,7]],{w,curve:0})}
+};
+/* what is on his mind. Only looks at the game, never changes it. A face stays for a moment so it does not flicker */
+function labMood(m){
+  const c=lab.c,u=lab.turn,now=m.t;if(lab.grow>.5&&!(lab.co&&m!==lab.co.B))m.joyT=now;
+  const mine=!lab.co||m===lab.co.B,k=lab.over&&mine?'fall':mine&&lab.hit&&lab.hit.t<.55?'hit':m.z?'zip':!m.on&&m.vy>550?'fall':u&&!u.done?'alert':now-(m.joyT??-9)<.5&&now>=m.joyT?'joy'
+    :mine&&!lab.demo&&c.gap<.34?'scared':!lab.co&&c.k!=='idle'?'alert':m.on&&m.q&&m.q.kind==='blue'?'pad':'run';
+  const o=m.mood;if(!o||o.k!==k&&(now-o.t>.14||now<o.t||k==='hit'||k==='fall'||k==='zip'))m.mood={k,t:now};return m.mood.k;
+}
 /* a head with a face. hair tells the players apart in co-op: none, spikes, ponytail, cap */
-function head(x,y,hair,mood,w){
+function head(x,y,hair,mood,w,t,p){
   const l=(a,o={})=>pen(a.map(([p,q])=>[x+p,y+q]),{w,wob:.3,curve:1,...o});
-  ring(x,y,13,13,{w,fill:'#fff',wob:.35});el(x+3,y-2,1.9,2.3,INK);el(x+9,y-2,1.9,2.3,INK);
-  if(mood==='wow')ring(x+6,y+5.5,2.4,3,{w:w*.6,wob:.05});else l(mood==='mad'?[[3,6],[10,5]]:[[2,4],[6,6.5],[10,4]],{w:w*.6,wob:.1});
+  ring(x,y,13,13,{w,fill:'#fff',wob:.35});const F=FACES[mood];if(F)F(l,w,t,p);else{el(x+3,y-2,1.9,2.3,INK);el(x+9,y-2,1.9,2.3,INK)}
+  if(F);else if(mood==='wow')ring(x+6,y+5.5,2.4,3,{w:w*.6,wob:.05});else l(mood==='mad'?[[3,6],[10,5]]:[[2,4],[6,6.5],[10,4]],{w:w*.6,wob:.1});
   if(mood==='mad'){l([[-1,-8],[5,-5.5]],{w:w*.6,wob:.1});l([[12,-8],[8,-5.5]],{w:w*.6,wob:.1})}
   if(hair===1)l([[-13,-5],[-15,-19],[-7,-13],[-3,-24],[3,-13],[11,-20],[11,-7]],{curve:0});
   if(hair===2){l([[-11,-7],[-22,-11],[-31,-3],[-37,-7]]);l([[-9,-10],[-20,-16],[-31,-10]])}
@@ -1296,7 +1323,8 @@ function drawRunner(p,hair,name,t){
   limb(nx,ny+5,q[7],q[7]+q[8],14,14);
   if(mad){const r=(p.side||1)>0?lerp(-.6,2.6,Math.min(1,cut*1.6)):lerp(2.6,-.6,Math.min(1,cut*1.6)),hx=nx+Math.sin(r)*20,h2=ny+5-Math.cos(r)*20;line([[nx,ny+5],[hx,h2]]);sword(hx,h2,r)}
   else limb(nx,ny+5,q[5],q[5]+q[6],14,14);
-  head(nx+3,ny-12,hair,mad?'mad':p.stun>0||(air&&vy>700)?'wow':'',w);
+  if(p.mood){g.save();g.translate(nx+4,ny-15);g.scale(1.3,1.3);head(0,0,hair,p.mood,w*.74,t,p);g.restore()}
+  else head(nx+3,ny-12,hair,mad?'mad':p.stun>0||(air&&vy>700)?'wow':'',w);
   g.restore();
   if(p.bub>0)drawBubble(p.x,p.y-40,52);
   /* dizzy: little loops going round the head */
@@ -2093,7 +2121,7 @@ function labDraw(now,dt,x,y){
   for(const q of lab.ghosts){q.t+=dt;g.globalAlpha=clamp(1-q.t/.4,0,1);const z=[];for(let i=0;i<=9;i++)z.push([lerp(q.x0-20,q.x1+10,i/9),q.y-34+(i%2?26:-26)]);seed(640);pen(z,{c:BLUE,w:1.5,wob:.8})}g.globalAlpha=1;lab.ghosts=lab.ghosts.filter(q=>q.t<.4);
   for(const d of dust){d.t+=dt;d.x+=d.vx*dt;d.y+=d.vy*dt;d.vy+=260*dt;const r=d.r*(1-d.t/.6);if(r>0)el(d.x,d.y,r*.75,r*.75,d.c)}dust=dust.filter(d=>d.t<.6);
   for(let i=0;i<3+Math.round(fast*5);i++){const k=(t*4+i*.23)%1,Y=y-66+(i*23)%64,X=x-40-k*190;seed(670+i*3);pen([[X,Y],[X-50-90*fast,Y]],{w:.55+.35*fast,wob:.3,c:fast>.55?BLUE:INK})}
-  const z=m.z,v=Object.assign(lab.v,{x,y,vx:m.vx,vy:z?0:m.vy,on:m.on,ph:m.ph,face:1,landT:m.landT,fall:m.fall,dive:!!z&&z.dir>0,st:'run'});
+  const z=m.z,v=Object.assign(lab.v,{x,y,vx:m.vx,vy:z?0:m.vy,on:m.on,ph:m.ph,face:1,landT:m.landT,fall:m.fall,dive:!!z&&z.dir>0,st:'run',mood:labMood(m)});
   const hit=lab.hit&&lab.hit.t<.9?lab.hit:null;
   if(hit){if(!(lab.stop>0))hit.t+=dt;const k=clamp(hit.t/.3,0,1);
     if(k<1){const X=lerp(hit.x,x,.7),P=[];for(let i=0;i<=20;i++){const a=i*TAU/20+.2,R=(i%20%2?58:118+(i%3)*22)*(.8+k*.6);P.push([X+Math.cos(a)*R,hit.y+Math.sin(a)*R])}g.globalAlpha=1-k*k;seed(860);pen(P,{c:RED,fill:'#fff',w:1.9,wob:.5})}
@@ -2108,7 +2136,7 @@ function labDraw(now,dt,x,y){
     else{if(m.gb||m.see>0)g.globalAlpha=.35+(calm?0:.12*Math.sin(t*30));drawRunner(v,0,'',t);g.globalAlpha=1}}
   if(lab.over)labCody(t,dt,x,y,vw,vh);
   if(hit&&!lab.over){const a=hit.t,z=1/Math.max(s0,.5),B=(calm?1:1+.5*Math.max(0,1-a*9))*z,up=cam.y-H*.6/s0+150*z,F=lab.up<0?-1:1,Y=F<0?Math.min(cam.y+H*.4/s0-150*z,Math.max(y,hit.y+34)+150+a*30):Math.max(up,Math.min(y,hit.y+34)-215-a*30);g.globalAlpha=clamp((.9-a)*5,0,1);text(hit.s,x+70*z,Y,42*B,RED);text('-'+hit.lost+' mph',x+70*z,Y+F*38*z,25*z,RED);g.globalAlpha=1}
-  lab.pops.forEach((q,i)=>{q.t+=dt;g.globalAlpha=clamp(3-q.t*3.4,0,1);text(q.s,x,y-120-q.t*50-(lab.pops.length-1-i)*34,24/Math.max(s0,.5),q.c)});g.globalAlpha=1;lab.pops=lab.pops.filter(q=>q.t<.85);
+  lab.pops.forEach((q,i)=>{q.t+=dt;g.globalAlpha=clamp(3-q.t*3.4,0,1);text(q.s,x,y-128-q.t*50-(lab.pops.length-1-i)*34,24/Math.max(s0,.5),q.c)});g.globalAlpha=1;lab.pops=lab.pops.filter(q=>q.t<.85);
   g.restore();LW=lw*.72;world=false;mirror=over180=false;if(lab.demo)return;
   if(hit&&hit.t<.35){g.globalAlpha=1-hit.t/.35;const e=Math.min(W,H)*.045,Z=(n,f)=>{const a=[];for(let i=0;i<=n;i++)a.push(f(i/n,i%2?e:2));pen(a,{c:RED,w:2.4,wob:.6})},nx=Math.round(W/34),ny=Math.round(H/34);seed(880);Z(nx,(u,v)=>[u*W,v]);Z(nx,(u,v)=>[u*W,H-v]);Z(ny,(u,v)=>[v,u*H]);Z(ny,(u,v)=>[W-v,u*H]);g.globalAlpha=1}
   const KC=hit?RED:INK,s=clamp(W/900,.62,1),bw=Math.min(420,W*.6),bx=W/2-bw/2,by=H-32,zz=clamp(m.vx/LT.MAX,0,1)*(bw-10);seed(5);
@@ -2303,15 +2331,15 @@ function coDraw(now,dt){
   if(hit){if(!(lab.stop>0))hit.t+=dt;const k=clamp(hit.t/.3,0,1);if(k<1){const P=[];for(let i=0;i<=20;i++){const a=i*TAU/20+.2,R=(i%2?58:130)*(.8+k*.6);P.push([lerp(hit.x,B.x,.7)+Math.cos(a)*R,hit.y+Math.sin(a)*R])}g.globalAlpha=1-k*k;seed(860);pen(P,{c:RED,fill:'#fff',w:1.9,wob:.5});g.globalAlpha=1}}
   /* the runners. In a swap they fly past each other */
   const at=m=>m===F?[F.x,F.y]:[B.x,B.y],spots=[0,1].map(i=>{const m=i===co.front?F:B,o=m===F?B:F;if(!co.sw)return[m,...at(m),0];const k=clamp(co.sw.t/CO.SWAP,0,1),e=k*k*(3-2*k),p=at(o),q=at(m);return[m,lerp(p[0],q[0],e),lerp(p[1],q[1],e)+(m===F?-1:1)*Math.sin(k*Math.PI)*190,k]});
-  const body=(i,m,x,y,k,fat)=>{const z=m.z,v={x,y,vx:m.vx,vy:z?0:m.vy,on:m.on&&!k,ph:m.ph,face:1,landT:m.landT,fall:m.fall,dive:!!z&&z.dir>0,st:'run'};g.save();
+  const body=(i,m,x,y,k,fat)=>{const z=m.z,v={x,y,vx:m.vx,vy:z?0:m.vy,on:m.on&&!k,ph:m.ph,face:1,landT:m.landT,fall:m.fall,dive:!!z&&z.dir>0,st:'run',mood:labMood(m)};g.save();
     if(k){g.translate(x,y-34);g.rotate((m===F?1:-1)*k*TAU);g.translate(-x,-(y-34))}else if(z){g.translate(x,y-36);g.scale(.72,1.4);g.translate(-x,-(y-36))}
     if(m.inv>0&&!k&&m.co!=='ghost'&&Math.sin(t*40)>.5)g.globalAlpha=.45;
     g.translate(x,y);g.scale(1.25,1.25);g.translate(-x,-y);if(fat){seed(61);ring(x+3,y-36,21,19,{w:1,fill:'#fff'})}drawRunner(v,i*2,'',t);g.restore()};
   for(let i=0;i<3;i++)for(const m of[F,B]){const k=(t*4+i*.33)%1,Y=m.y-66+(i*23)%64,X=m.x-40-k*190;seed(670+i*3);pen([[X,Y],[X-90,Y]],{w:.55,wob:.3})}
   if(tell&&gh&&gh.m&&!gh.m.dead)body(co.front,gh.m,gh.m.x,gh.m.y,0,true);
-  if(!(lab.over&&lab.over.t>.2)){spots.forEach(([m,x,y,k],i)=>{body(i,m,x,y,k);if(lab.over)return;text(co.watch?(m===F?'Blocker':'Carrier'):i?'Bot':'You',x,y-(m===B?158:106),17*Z,i?INK:BLUE)});
+  if(!(lab.over&&lab.over.t>.2)){spots.forEach(([m,x,y,k],i)=>{body(i,m,x,y,k);if(lab.over)return;text(co.watch?(m===F?'Blocker':'Carrier'):i?'Bot':'You',x,y-(m===B?174:134),17*Z,i?INK:BLUE)});
     /* the cookie flies across too */
-    const[,bx,by]=spots[1-co.front];if(!lab.over)coCookie(bx,by-118+(calm?0:4*Math.sin(t*6)),21,BLUE)}
+    const[,bx,by]=spots[1-co.front];if(!lab.over)coCookie(bx,by-134+(calm?0:4*Math.sin(t*6)),21,BLUE)}
   if(lab.over)cody();
   lab.pops.forEach((q,i)=>{q.t+=dt;const m=q.m||B;g.globalAlpha=clamp(3-q.t*2.6,0,1);text(q.s,m.x,m.y-190-q.t*50-(lab.pops.length-1-i)*40,27*Z,q.c)});g.globalAlpha=1;lab.pops=lab.pops.filter(q=>q.t<1.1);
   if(co.shout&&!lab.over){const k=co.shout.t,z=(1+.5*Math.exp(-k*9)+(calm?0:.06*Math.sin(k*30)))*Z;g.globalAlpha=clamp((2.6-k)*3,0,1);text('Swap!',B.x+120*Z*.5,B.y-215,54*z,BLUE);g.globalAlpha=1}
