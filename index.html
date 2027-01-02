@@ -65,7 +65,7 @@ li span:last-child{margin-left:auto}
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="hand" x="-2%" y="-2%" width="104%" height="104%"><feTurbulence type="fractalNoise" baseFrequency=".028" numOctaves="1" seed="4"/><feDisplacementMap in="SourceGraphic" scale="7" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
 <canvas id="cv" aria-label="Cody Is Hungry game"></canvas>
 
-<div id="top" hidden><button id="mute">Sound on</button><button id="quit">Menu</button></div>
+<div id="top" hidden><button id="pause" hidden>Pause</button><button id="mute">Sound on</button><button id="quit">Menu</button></div>
 
 <div id="menu" class="screen"><div class="panel">
   <h1><canvas id="title" role="img" aria-label="Cody Is Hungry"></canvas></h1>
@@ -109,6 +109,7 @@ li span:last-child{margin-left:auto}
     <li>Blinking? Cody is about to slurp it.</li>
     <li>Turn around? Space as you skid is a perfect turn.</li>
     <li>Hard mode breaks the world. W is still up.</li>
+    <li>P or Esc pauses. Cody waits.</li>
     <li>Don't get eaten.</li>
   </ul>
   <p class="note">On a phone: left thumb swipes up or down, right thumb taps to go through red.</p>
@@ -1049,7 +1050,7 @@ function moveOthers(now,dt){
 const mates=()=>G.run&&net?[...others.values()].filter(o=>o.r===G.run.id&&o.buf.length):[];
 
 /* ---------- run flow ---------- */
-function show(id){for(const s of['menu','help','scores','pals','lobby','over'])$(s).hidden=s!==id;menuOpen=id;$('top').hidden=G.mode!=='play'}
+function show(id){for(const s of['menu','help','scores','pals','lobby','over'])$(s).hidden=s!==id;menuOpen=id;$('top').hidden=G.mode!=='play';$('pause').hidden=true}
 function startRun(run){
   lab=null;G.run=run;G.stage=run.stage;G.mode='play';G.duo=run.duo?newDuo():null;hand.fire=false;if(G.duo)G.duo.you=!!run.you;tune(run.duo);G.lvl=build(run.seed,run.duo);G.me=newP(200+Math.random()*90);G.me.y=0;G.c=newC();if(G.duo){G.me.walls=0;G.c.gap=650;G.c.x=G.me.x-650}G.t=-2.4;
   G.taken=new Set();G.broken=new Set();G.crumb=new Map();G.dip=new Map();G.got=new Set();G.walls=[];G.df=[];G.hits=[];G.seenHits=new Set();allWalls=[];G.pep=[];G.over=false;G.overT=0;G.endT=0;pops=[];dust=[];keys.clear();jP=dP=false;for(const o of others.values())o.scarf=[];
@@ -1090,7 +1091,7 @@ async function enter(code,mine){
   }catch(e){net=null;$('netMsg').textContent=e?.code?'Could not connect to that room. Try again in a moment.':e.message}
   busy=false;$('host').disabled=$('join').disabled=false;
 }
-$('solo').onclick=()=>{wake();labStart(false,false)};$('hard').onclick=()=>{wake();labStart(true,false)};$('coP').onclick=()=>{wake();coStart(false)};$('coW').onclick=()=>{wake();coStart(true)};$('botN').onclick=()=>{wake();labStart(false,true)};$('botH').onclick=()=>{wake();labStart(true,true)};
+$('pause').onclick=e=>{e.currentTarget.blur();labPause()};$('solo').onclick=()=>{wake();labStart(false,false)};$('hard').onclick=()=>{wake();labStart(true,false)};$('coP').onclick=()=>{wake();coStart(false)};$('coW').onclick=()=>{wake();coStart(true)};$('botN').onclick=()=>{wake();labStart(false,true)};$('botH').onclick=()=>{wake();labStart(true,true)};
 $('host').onclick=()=>{wake();let c='';for(let i=0;i<4;i++)c+='ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.random()*24|0];enter(c,true)};
 $('join').onclick=()=>{wake();const c=$('code').value.trim().toUpperCase();/^[A-Z0-9]{4}$/.test(c)?enter(c):$('netMsg').textContent='Type the 4 letter code your friend sees.'};
 $('start').onclick=$('again').onclick=()=>{if(isHost())startRun({id:Date.now(),seed:Math.random()*1e9|0,stage:G.stage,duo:!!G.duo,you:human()})};
@@ -1530,7 +1531,7 @@ const labP=()=>({x:60,y:0,vx:LT.BASE,vy:0,on:true,z:null,q:null,zips:1,buf:null,
 function labStart(hard=!!(lab&&lab.hard),bot=!!(lab&&lab.bot)){
   if(!arguments.length&&lab&&lab.co){coStart(lab.co.watch);return}
   boardHide();net?.leave();net=null;labNew(false,hard);
-  lab.bot=bot;lab.touch=thumbs;G.mode='menu';G.duo=null;keys.clear();show(null);$('top').hidden=false;document.activeElement?.blur?.();
+  lab.bot=bot;lab.touch=thumbs;G.mode='menu';G.duo=null;keys.clear();show(null);$('top').hidden=$('pause').hidden=false;$('pause').textContent='Pause';document.activeElement?.blur?.();
 }
 function labNew(demo,hard){
   lab={demo,hard,dir:1,up:1,uy:1,tilt:0,tip:0,flips:0,lastEv:'',turn:null,turnAt:TURN.FIRST,turns:0,want:'',catch:null,pr:0,pn:0,say:{at:0,last:-9},m:labP(),t:0,acc:0,plats:[],blocks:[],cell:new Map(),id:1,R:rng(Math.random()*1e9|0),pops:[],smears:[],ghosts:[],press:{},v:{},cy:0,touch:false,rows:[],fly:[],haz:[],snack:null,toss:null,c:{was:'',did:{},plan:'slurp',left:0,row:0,more:false,munch:0,snackT:0,spot:null,tl:0,spit:0,mad:0,combo:false,fake:false,fo:0,boing:null,side:'behind',to:'behind',k:'idle',t:0,next:4,n:0,past:[],group:-1,high:.5,pace:0,oops:0,bad:0,open:0,fat:0,at:.1,doom:[],warn:0,pass:false,gap:.9,jolt:0}};
@@ -1909,17 +1910,34 @@ function labHit(m,k,b,lost){
   const wet=!b,bits=[];for(let i=0;i<12;i++)bits.push({x:0,y:(Math.random()-.5)*50,vx:m.vx+(Math.random()-.25)*900,vy:-250-Math.random()*650,a:Math.random()*TAU,w:(Math.random()-.5)*22,r:wet?6+Math.random()*9:14+Math.random()*16});
   if(b)b.hit=true;lab.hit={t:0,s:HITS[k]||'Ouch!',lost:Math.max(0,Math.round(lost*MPH)),x:m.x+20,y:m.y-34,wet,bits};lab.stop=calm?0:.075;shake=16;sfx('hurt');
 }
-function labPress(k){if(lab){lab.press[k]=true}}
+/* pause: everything holds still, and a quick count gets you ready again */
+const COUNT=1.5;
+function labPause(on){
+  if(!lab||lab.demo||lab.over)return;const p=lab.pause;
+  if(!p){if(on===false)return;lab.pause={now:0,left:0};shake=0;lab.press={}}
+  else if(p.left>0){if(on===false)return;p.left=0}
+  else if(on!==true)p.left=COUNT;
+  $('pause').textContent=lab.pause.left>0?'Pause':'Go on';
+}
+function labHeld(now,dt){
+  const p=lab.pause,m=lab.m;p.now=p.now||now;if(lab.co)coDraw(p.now,0);else labDraw(p.now,0,m.x,m.y);
+  const s=Math.max(.65,clamp(W/900,.62,1));
+  if(p.left>0){text(Math.ceil(p.left/COUNT*3),W/2,H*.42,130*s,BLUE);p.left-=dt;if(p.left<=0){lab.pause=null;lab.acc=0}return}
+  g.globalAlpha=.8;g.fillStyle='#fff';g.fillRect(0,0,W,H);g.globalAlpha=1;
+  miniCody(W/2,H*.27,34*s);text('Paused',W/2,H*.27+92*s,84*s,INK);text('Cody is waiting',W/2,H*.27+150*s,26*s,INK);text(lab.touch?'Tap to go on':'P to go on',W/2,H*.27+196*s,28*s,BLUE);
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&lab&&!lab.bot&&!lab.co?.watch)labPause(true)});
+function labPress(k){if(lab&&!lab.pause){lab.press[k]=true}}
 function labDown(e){
   const c=e.code;if(c.startsWith('Arrow')||c==='Space')e.preventDefault();if(e.repeat)return;
-  if(c==='Escape'){toMenu();return}if(c==='KeyR'){labStart();return}if(c==='KeyM'){$('mute').click();return}if(lab.co&&lab.co.watch){const k={Digit1:'lick',Digit2:'fake',Digit3:'trail',Digit4:'wall'}[c];if(k){lab.co.want=k;lab.c.next=Math.min(lab.c.next,.6)}if(k||!lab.over)return}if(lab.bot){const k={Digit1:'lick',Digit2:'hurl',Digit3:'flop',Digit4:'slurp',Digit5:'turn',Digit6:lab.hard&&'flip',Digit7:lab.hard&&'tilt'}[c];if(k)lab.want=k;if(k||!lab.over)return}
+  if(c==='KeyP'||c==='Escape'&&!lab.over||c==='Space'&&lab.pause&&!lab.pause.left){labPause();return}if(c==='Escape'){toMenu();return}if(c==='KeyR'){labStart();return}if(c==='KeyM'){$('mute').click();return}if(lab.co&&lab.co.watch){const k={Digit1:'lick',Digit2:'fake',Digit3:'trail',Digit4:'wall'}[c];if(k){lab.co.want=k;lab.c.next=Math.min(lab.c.next,.6)}if(k||!lab.over)return}if(lab.bot){const k={Digit1:'lick',Digit2:'hurl',Digit3:'flop',Digit4:'slurp',Digit5:'turn',Digit6:lab.hard&&'flip',Digit7:lab.hard&&'tilt'}[c];if(k)lab.want=k;if(k||!lab.over)return}
   lab.touch=thumbs=false;if(lab.over){if(lab.over.t>.7)labStart();return}if(c==='KeyW'||c==='ArrowUp')labPress('up');if(c==='KeyS'||c==='ArrowDown')labPress('down');if(c==='Space')labPress('leap');
 }
 /* thumbs: the left one swipes up or down from wherever it lands, the right one taps to go through. One swipe is one zip,
    and it counts as soon as the thumb moves, not when it lifts */
 let thumbs=matchMedia('(pointer:coarse)').matches;const FLICK=12;
 function labTap(e){
-  if(e.pointerType!=='touch')return;lab.touch=thumbs=true;if(lab.over){if(lab.over.t>1)labStart();return}
+  if(lab.pause){if(!(lab.pause.left>0))labPause();return}if(e.pointerType!=='touch')return;lab.touch=thumbs=true;if(lab.over){if(lab.over.t>1)labStart();return}
   if(e.clientX>innerWidth/2){labPress('leap');lab.tap={x:e.clientX,y:e.clientY,d:0,t:0}}else fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});
 }
 function labSwipe(e){
@@ -1928,6 +1946,7 @@ function labSwipe(e){
   f.used=true;labPress(dy<0?'up':'down');lab.tap={x:f.x,y:f.y,d:Math.sign(dy),t:0};
 }
 function labFrame(now,dt){
+  if(lab.pause){labHeld(now,dt);return}
   if(lab.co){coFrame(now,dt);return}
   const m=lab.m;if(lab.over){lab.over.t+=dt;if(lab.bot){if(lab.over.t>2.5){labStart();return}}else if(lab.over.t>.7&&!lab.over.shown){lab.over.shown=true;boardShow()}labDraw(now,dt,m.x,m.y);return}
   if(lab.stop>0)lab.stop-=dt;else lab.acc=Math.min(.12,lab.acc+dt);
