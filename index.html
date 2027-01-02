@@ -57,7 +57,7 @@ li span:last-child{margin-left:auto}
 @media(max-width:600px){.panel{padding:6px 8px}.screen{padding:10px}}
 #board{position:fixed;left:50%;top:calc(30% + 145px);bottom:8px;width:min(520px,calc(100% - 16px));transform:translateX(-50%);overflow-y:auto;pointer-events:none}#board .panel{pointer-events:auto;gap:6px;padding:4px 10px}#post{align-items:end;justify-content:center}#nick{width:170px}
 #scores [aria-pressed=true]{color:var(--blue);text-decoration:underline}
-.lb{list-style:none;margin:0;padding:0;display:grid;gap:0 26px}.lb li{font-size:19px;line-height:1.35;gap:8px;min-width:0}.lb li b{font-weight:400;width:1.5em;flex:none;text-align:right}.lb li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lb li.me{color:var(--blue)}@media(min-width:560px){#overList{grid-template-columns:1fr 1fr;grid-template-rows:repeat(5,auto);grid-auto-flow:column}}
+.lb{list-style:none;margin:0;padding:0;display:grid;gap:0 26px}.lb li{font-size:19px;line-height:1.35;gap:8px;min-width:0}.lb li b{font-weight:400;width:1.5em;flex:none;text-align:right}.lb li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lb li.me{color:var(--blue)}.lb .on{flex:none;width:18px;height:18px;align-self:center}.lb .on svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}@media(min-width:560px){#overList{grid-template-columns:1fr 1fr;grid-template-rows:repeat(5,auto);grid-auto-flow:column}}
 #quote{position:relative;justify-self:start;margin:26px 0 8px;transform:rotate(-3deg)}#quote img{display:block;width:281px;max-width:100%;border:3px solid var(--ink)}#quote:before{content:"";position:absolute;left:50%;top:-12px;width:74px;height:22px;margin-left:-37px;background:var(--paper);border:2px solid var(--ink);transform:rotate(4deg);z-index:1}
 @media(max-height:499px) and (orientation:landscape){#board{left:auto;right:8px;top:60px;width:min(290px,36vw);transform:none}#board #overList{display:grid;grid-template-columns:1fr;grid-template-rows:none;grid-auto-flow:row}#nick{width:120px}}
 #night{position:fixed;top:8px;right:10px;padding:0 6px;font-size:16px;min-height:44px;filter:url(#hand)}
@@ -1131,10 +1131,13 @@ const tops=[{at:-1e9,list:[]},{at:-1e9,list:[]}],listOf=h=>h?'hard':'scores';let
 async function topTen(force,hard){const T=tops[+!!hard];
   if(!force&&performance.now()-T.at<60000)return T.list;
   const rows=await dbAsk('runQuery',{structuredQuery:{from:[{collectionId:listOf(hard)}],orderBy:[{field:{fieldPath:'score'},direction:'DESCENDING'}],limit:30}}),seen=new Set(),out=[];
-  for(const q of rows){const f=q.document?.fields;if(!f)continue;const n=String(f.name?.stringValue??'').slice(0,12),p=f.pid?.stringValue,k=p+n.toLowerCase();if(seen.has(k))continue;seen.add(k);out.push({n,p,s:+f.score?.integerValue||0});if(out.length===10)break}
+  for(const q of rows){const f=q.document?.fields;if(!f)continue;const n=String(f.name?.stringValue??'').slice(0,12),p=f.pid?.stringValue,k=p+n.toLowerCase();if(seen.has(k))continue;seen.add(k);out.push({n,p,s:+f.score?.integerValue||0,on:f.on?.stringValue});if(out.length===10)break}
   T.at=performance.now();return T.list=out;
 }
-function fillTop(ol,rows){ol.replaceChildren(...rows.map((q,i)=>{const l=document.createElement('li'),a=document.createElement('b'),b=document.createElement('span'),c=document.createElement('span');a.textContent=i+1;b.textContent=q.n;c.textContent=q.s.toLocaleString('en-US');if(q.p===pid())l.className='me';l.append(a,b,c);return l}))}
+/* what they ran on: thumbs or keys. Older scores never said, so they get nothing */
+const ICON={phone:['On a phone','M5.5 2.2 14.3 1.8 14.8 18 5.2 18.3 5.5 2M8.6 15.4 11.5 15.2'],pc:['On a computer','M1.8 3.2 18.3 2.8 18 13.2 2 13.5 1.9 3M10 13.5 10.1 17M5.8 17.3 14.4 17']};
+function icon(on){const s=document.createElement('i'),k=Object.hasOwn(ICON,on)?ICON[on]:null;s.className='on';if(k){s.title=k[0];s.setAttribute('role','img');s.setAttribute('aria-label',k[0]);s.innerHTML='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="'+k[1]+'"/></svg>'}return s}
+function fillTop(ol,rows){ol.replaceChildren(...rows.map((q,i)=>{const l=document.createElement('li'),a=document.createElement('b'),b=document.createElement('span'),c=document.createElement('span');a.textContent=i+1;b.textContent=q.n;c.textContent=q.s.toLocaleString('en-US');if(q.p===pid())l.className='me';l.append(a,b,icon(q.on),c);return l}))}
 async function showTop(ol,msg,force,hard){
   const T=tops[+!!hard],me=++topAsk;if(!T.list.length){ol.replaceChildren();msg.textContent='Loading'}
   try{const r=await topTen(force,hard);if(me!==topAsk)return;fillTop(ol,r);if(msg.textContent==='Loading'||!r.length)msg.textContent=r.length?'':'Nobody yet. Be first!'}catch{if(me!==topAsk)return;fillTop(ol,T.list);msg.textContent='Top 10 is napping. Try later.'}
@@ -1154,7 +1157,9 @@ $('post').onsubmit=async e=>{
   if(!n)return say('You need a name');if(!/^[A-Za-z0-9 _.!?-]{1,12}$/.test(n))return say('Just letters and numbers');if(rude(n))return say('Nice try. Pick another');
   sending=true;$('send').disabled=true;say('Sending');
   try{
-    await dbAsk('commit',{writes:[{update:{name:'projects/'+DB.project+'/databases/(default)/documents/'+listOf(hard)+'/'+rnd(20),fields:{name:{stringValue:n},score:{integerValue:String(b.s)},secs:{integerValue:String(b.d)},pid:{stringValue:pid()}}},updateTransforms:[{fieldPath:'at',setToServerValue:'REQUEST_TIME'}],currentDocument:{exists:false}}]});
+    const put=more=>dbAsk('commit',{writes:[{update:{name:'projects/'+DB.project+'/databases/(default)/documents/'+listOf(hard)+'/'+rnd(20),fields:{name:{stringValue:n},score:{integerValue:String(b.s)},secs:{integerValue:String(b.d)},pid:{stringValue:pid()},...more}},updateTransforms:[{fieldPath:'at',setToServerValue:'REQUEST_TIME'}],currentDocument:{exists:false}}]});
+    /* rules that do not know about phones yet say no to the extra bit, so then it goes without */
+    if(b.on)await put({on:{stringValue:b.on}}).catch(x=>{if(x.message!=='403')throw x;return put()});else await put();
     store.set(modeKey('sent',hard),b.s);store.set('nick',n);$('post').hidden=true;$('nick').blur();await showTop($('overList'),$('boardMsg'),true,hard);const i=tops[+hard].list.findIndex(q=>q.p===pid());say(i===0?'Number 1! Show off.':i>0?'You are number '+(i+1):'Sent. Not top 10 yet')
   }catch(x){say(x.message==='403'?'Cody did not believe that score':'Did not send. Try again')}
   sending=false;$('send').disabled=false;
@@ -1769,7 +1774,7 @@ function labTick(dt){
   c.jolt=Math.max(0,c.jolt-dt*1.8);if(!(m.wait>0))c.gap=Math.min(1,c.gap+Math.max(c.munch>0?0:-9,lerp(GAP.SLOW,GAP.FAST,clamp((m.vx-LT.BASE*.8)/(LT.MAX-LT.BASE*.8),0,1))-GAP.HUNGER*(Math.min(m.t/100,2.2)+Math.max(0,m.t-220)/200))*dt);labSnack(dt);
   if(lab.demo)c.gap=clamp(c.gap,.3,.8);if(c.gap<=0&&!lab.over){const s=Math.round(m.score),K=modeKey('best5'),J=modeKey('run'),b=store.get(K,0),f=lab.catch;
     /* caught out of the air: he comes up from below for you */
-    if(f&&f.t<.05){m.x=f.x;m.y=cam.y+H/cam.s*.4-190;c.side='below';c.pass=false;c.at=-.9}lab.catch=null;lab.over={t:0,s,best:Math.max(b,s),record:!lab.bot&&s>b&&b>0};if(!lab.bot)store.set(K,Math.max(b,s));if(!lab.bot&&s>(store.get(J,null)?.s||0))store.set(J,{s,d:Math.ceil(m.t*1.12)+1});sfx('eaten');shake=16;return}
+    if(f&&f.t<.05){m.x=f.x;m.y=cam.y+H/cam.s*.4-190;c.side='below';c.pass=false;c.at=-.9}lab.catch=null;lab.over={t:0,s,best:Math.max(b,s),record:!lab.bot&&s>b&&b>0};if(!lab.bot)store.set(K,Math.max(b,s));if(!lab.bot&&s>(store.get(J,null)?.s||0))store.set(J,{s,d:Math.ceil(m.t*1.12)+1,on:lab.touch?'phone':'pc'});sfx('eaten');shake=16;return}
   if(lab.catch){const f=lab.catch;f.t+=dt;if(f.t>.42&&!f.out){f.out=true;shake=8;labPop('Ptooey!',RED);sfx('burp');sfx('spit')}if(f.t>.8)lab.catch=null}
   const go=k=>{c.k=k;c.t=0},rest=()=>{c.next=(1.5+R()*1.2-Math.min(.7,m.t/200))*.82**c.mad;c.combo=c.fake=false;c.boing=null;go('idle')};
   if(lab.hard){const A=Math.min(9,Math.floor(m.t/HARD.MAD));if(A>c.mad){c.mad=A;shake=Math.max(shake,8);labPop('Angry '+A+'!',RED);sfx('burp')}}
