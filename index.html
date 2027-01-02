@@ -1966,7 +1966,9 @@ function labHeld(now,dt){
   g.globalAlpha=.8;g.fillStyle=PAPER;g.fillRect(0,0,W,H);g.globalAlpha=1;
   miniCody(W/2,H*.27,34*s);text('Paused',W/2,H*.27+92*s,84*s,INK);text('Cody is waiting',W/2,H*.27+150*s,26*s,INK);text(lab.touch?'Tap to go on':'P to go on',W/2,H*.27+196*s,28*s,BLUE);
 }
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&lab&&!lab.bot&&!lab.co?.watch)labPause(true)});
+/* leaving pauses too: another tab, another window, alt-tab. Bots carry on without you */
+const away=()=>{if(lab&&!lab.bot&&!lab.co?.watch)labPause(true)};
+addEventListener('blur',away);document.addEventListener('visibilitychange',()=>{if(document.hidden)away()});
 function labPress(k){if(lab&&!lab.pause){lab.press[k]=true}}
 function labDown(e){
   const c=e.code;if(c.startsWith('Arrow')||c==='Space')e.preventDefault();if(e.repeat)return;
